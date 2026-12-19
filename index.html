@@ -897,6 +897,13 @@ button.cgbtn:active{transform:scale(.98)}button.cgbtn:disabled{opacity:.6}
 @media (min-width:700px){.cgate{align-items:center}.cgate .pgtop{text-align:center}.cgcard{width:100%;max-width:420px}}
 
 .twq.r-hum{background:linear-gradient(150deg,#fde8f3,#efe7ff)}.twq.r-chk{background:linear-gradient(150deg,#fff0e2,#ffe9ef)}.twq.r-sl{background:linear-gradient(150deg,#ece7ff,#e2f0ff)}.twq.r-sw{background:linear-gradient(150deg,#ffe8ee,#fff4dc)}
+
+.crpb{border:0!important;background:none!important;color:#6a7a70!important;font:700 12px/1 'Inter',sans-serif!important;padding:6px 0 2px!important;margin:0!important;letter-spacing:0}
+.crpb:active{color:#35601f!important}
+.crpl{margin:0 0 4px 16px;padding-left:12px;border-left:2px solid #e1efc8}.twr2.sub{padding:6px 0}
+.crto{color:#35601f;font-weight:700}
+.crpc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef9d4;color:#35601f;border-radius:14px;padding:8px 12px;font-size:12.5px;margin-top:10px}
+.crpc button{border:0!important;background:none!important;color:#35601f!important;padding:0 4px!important;font-size:15px;line-height:1}
 </style>
 </head>
 <body>
@@ -2302,7 +2309,7 @@ function homeHTML(){
 /* ---------- grupo: ranking e calendário ---------- */
 /* ===== comunidade ===== */
 const CK='desafio-com-v1',CRX=['❤️','👏','🔥','😋'];
-let CM={cposts:{},ccom:{},creact:{}},RDB=null,comDraft={},comOpen={},comDel=null,comCompose=false,comFilter='',comDelC=null;
+let CM={cposts:{},ccom:{},creact:{}},RDB=null,comDraft={},comOpen={},comDel=null,comCompose=false,comFilter='',comDelC=null,comReply={};
 const CTG=[['ref','🍽️','Refeição'],['trn','🏃','Treino'],['vit','🏆','Vitória'],['dic','💡','Dica'],['des','💭','Desabafo'],['res','😄','Resenha']];
 const ctg=k=>CTG.find(x=>x[0]===k);
 try{const o=JSON.parse(localStorage.getItem(CK));if(o){['cposts','ccom','creact'].forEach(k=>{if(o[k])CM[k]=o[k]})}}catch(e){}
@@ -2349,7 +2356,9 @@ function postHTML(p){
   const tg_=ctg(p.tp||(p.ty==='meal'?'ref':'')),tagp=tg_?`<span class="ctagp">${tg_[1]} ${tg_[2]}</span>`:'';
   const body=((verb||tagp)?`<div class="twv">${verb?`<span>${verb}</span>`:''}${tagp}</div>`:'')+(big?`<div class="twq t-${p.ty}${p.ty==='reg'?' r-'+rt[1]:''}"><span class="cbi">${esc(p.ic||'⭐')}</span><div><b>${esc(p.ty==='reg'?rt[0]:(p.ti||''))}</b><p>${esc(p.tx||'')}</p></div></div>`:`${p.tx?`<p class="twt">${esc(p.tx)}</p>`:''}${tags?`<div class="ctgs">${tags}</div>`:''}${img}`);
   const rx=CRX.map(e=>{const n=rs.filter(x=>x.e===e).length,on=rs.some(x=>x.e===e&&x.u===pid);return `<button class="crx ${on?'on':''}" data-act="creact" data-v="${p.id}" data-e="${e}"><span>${e}</span>${n?`<b>${n}</b>`:''}</button>`}).join('');
-  const cl=open?`<div class="twth">${cs.map(c=>{const q=PROFILES.find(x=>x.id===c.u);return q?`<div class="twr2">${avatar(c.u,32)}<div class="grow"><div class="twh"><b>${esc(q.name)}</b><span class="twu">@${q.id}</span><span>· ${ago(c.ts)}</span>${c.u===pid?`<button class="cdel ${comDelC===c.k?'ask':''}" data-act="ccdel" data-v="${c.k}" aria-label="Apagar comentário">${comDelC===c.k?'Apagar?':'🗑️'}</button>`:''}</div><p class="twt">${esc(c.tx)}</p></div></div>`:''}).join('')}<div class="cinp">${avatar(pid,32)}<input data-cd="${p.id}" maxlength="200" placeholder="Poste sua resposta" value="${esc(comDraft[p.id]||'')}"><button data-act="cmsend" data-v="${p.id}">Responder</button></div></div>`:'';
+  const cRow=(c,sub)=>{const q=PROFILES.find(x=>x.id===c.u);return q?`<div class="twr2${sub?' sub':''}">${avatar(c.u,sub?26:32)}<div class="grow"><div class="twh"><b>${esc(q.name)}</b><span class="twu">@${q.id}</span><span>· ${ago(c.ts)}</span>${c.u===pid?`<button class="cdel ${comDelC===c.k?'ask':''}" data-act="ccdel" data-v="${c.k}" aria-label="Apagar comentário">${comDelC===c.k?'Apagar?':'🗑️'}</button>`:''}</div><p class="twt">${sub&&c.ru&&PROFILES.some(x=>x.id===c.ru)?`<span class="crto">@${c.ru}</span> `:''}${esc(c.tx)}</p><button class="crpb" data-act="crply" data-v="${p.id}" data-k="${c.k}">↩ Responder</button></div></div>`:''},
+  tops=cs.filter(c=>!c.rp||!cs.some(x=>x.k===c.rp)),rpl=comReply[p.id],rpq=rpl&&PROFILES.find(x=>x.id===rpl.u);
+  const cl=open?`<div class="twth">${tops.map(c=>{const rs2=cs.filter(x=>x.rp===c.k);return cRow(c,0)+(rs2.length?`<div class="crpl">${rs2.map(x=>cRow(x,1)).join('')}</div>`:'')}).join('')}${rpq?`<div class="crpc"><span>↪ Respondendo a <b>${esc(rpq.name)}</b></span><button data-act="crplyx" data-v="${p.id}" aria-label="Cancelar resposta">✕</button></div>`:''}<div class="cinp">${avatar(pid,32)}<input data-cd="${p.id}" maxlength="200" placeholder="${rpq?'Responder a '+esc(rpq.name):'Poste sua resposta'}" value="${esc(comDraft[p.id]||'')}"><button data-act="cmsend" data-v="${p.id}">Responder</button></div></div>`:'';
   return `<div class="tw"><div class="twa">${avatar(p.u,42)}</div><div class="twb"><div class="twh"><b>${esc(pr.name)}</b><span class="twu">@${pr.id}</span><span>· ${ago(p.ts)}</span>${mine_?`<button class="cdel ${comDel===p.id?'ask':''}" data-act="cpdel" data-v="${p.id}" aria-label="Apagar">${comDel===p.id?'Apagar?':'⋯'}</button>`:''}</div>${body}<div class="twr"><button class="ccb ${open?'on':''}" data-act="cmtog" data-v="${p.id}"><span>💬</span>${cs.length?`<b>${cs.length}</b>`:''}</button>${rx}</div>${cl}</div></div>`;
 }
 function comImgLoad(f){
@@ -2600,7 +2609,9 @@ document.addEventListener('click',e=>{
   else if(act==='creact'){const id=v+'__'+pid,o=CM.creact[id],e=a.dataset.e;comPut('creact',id,{p:v,u:pid,e:o&&o.e===e?'':e,ts:Date.now()})}
   else if(act==='ccdel'){if(comDelC===v){const c=CM.ccom[v];if(c&&c.u===pid)comPut('ccom',v,Object.assign({},c,{del:1}));comDelC=null}else comDelC=v}
   else if(act==='cmtog'){comOpen[v]=!comOpen[v]}
-  else if(act==='cmsend'){const t=(comDraft[v]||'').trim();if(t){const ts=Date.now();comPut('ccom',v+'__'+ts.toString(36)+'_'+pid,{p:v,u:pid,tx:t.slice(0,200),ts});comDraft[v]='';comOpen[v]=true}}
+  else if(act==='crply'){const c=CM.ccom[a.dataset.k];if(c){comReply[v]={k:c.rp||a.dataset.k,u:c.u};comOpen[v]=true;setTimeout(()=>{const i=document.querySelector('input[data-cd="'+v+'"]');if(i){try{i.focus({preventScroll:true});i.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}},80)}}
+  else if(act==='crplyx'){delete comReply[v]}
+  else if(act==='cmsend'){const t=(comDraft[v]||'').trim();if(t){const ts=Date.now(),rp=comReply[v];comPut('ccom',v+'__'+ts.toString(36)+'_'+pid,Object.assign({p:v,u:pid,tx:t.slice(0,200),ts},rp?{rp:rp.k,ru:rp.u}:{}));comDraft[v]='';delete comReply[v];comOpen[v]=true}}
   else if(act==='cpdel'){if(comDel===v){const p=CM.cposts[v];if(p)comPut('cposts',v,Object.assign({},p,{del:1}));comDel=null}else comDel=v}
   else if(act==='cshare'){mine.cshare=mine.cshare===false;players[pid]=mine;queueSave()}
   else if(act==='gopts'){tab='rank';rview='pts';window.scrollTo(0,0)}
