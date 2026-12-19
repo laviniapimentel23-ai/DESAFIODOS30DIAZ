@@ -916,6 +916,12 @@ button.nit.new{background:#e9f9c2!important;box-shadow:0 4px 14px rgba(120,170,4
 .nic{font-size:24px;flex:none}
 button.ntoast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));z-index:90;transform:translate(-50%,-140%);max-width:min(92vw,420px);border:0!important;background:#fff!important;color:#173126!important;font:700 14px/1.3 'Inter',sans-serif;padding:13px 18px!important;border-radius:99px!important;box-shadow:0 14px 36px rgba(40,60,40,.22);transition:transform .4s cubic-bezier(.3,1.2,.5,1);text-align:center}
 button.ntoast.in{transform:translate(-50%,0)}
+
+.npush{display:flex;align-items:center;gap:12px;background:#eef6ff;border-radius:22px;padding:12px 14px;margin:0 0 12px}
+.npush.on{background:#e9f9c2}
+.npi{font-size:26px}.npt{flex:1;display:grid;gap:2px}.npt b{font:700 14px/1.2 'Inter',sans-serif;color:#173126}.npt small{font-size:12px;color:#4d6355;line-height:1.3}
+button.npb{border:0!important;background:#173126!important;color:#fff!important;border-radius:99px!important;padding:9px 16px!important;font:700 13px 'Inter',sans-serif}
+.npush.on button.npb{background:#fff!important;color:#173126!important}
 </style>
 </head>
 <body>
@@ -2327,7 +2333,7 @@ const ctg=k=>CTG.find(x=>x[0]===k);
 try{const o=JSON.parse(localStorage.getItem(CK));if(o){['cposts','ccom','creact'].forEach(k=>{if(o[k])CM[k]=o[k]})}}catch(e){}
 function comSave(){try{localStorage.setItem(CK,JSON.stringify(CM))}catch(e){}}
 function comPut(c,id,v){CM[c][id]=v;comSave();if(RDB)try{RDB.doc(c+'/'+id).set(JSON.parse(JSON.stringify(v))).catch(syncFail)}catch(e){syncFail()}}
-function comListen(){if(!RDB||comListen.on)return;comListen.on=1;['cposts','ccom','creact'].forEach(c=>{try{RDB.collection(c).onSnapshot(sn=>{const ids=new Set();sn.docs.forEach(d=>{ids.add(d.id);CM[c][d.id]=d.data()});if(!(sn.metadata&&sn.metadata.fromCache)&&!comListen['p'+c]){comListen['p'+c]=1;Object.keys(CM[c]).forEach(k=>{if(!ids.has(k))try{RDB.doc(c+'/'+k).set(JSON.parse(JSON.stringify(CM[c][k]))).catch(syncFail)}catch(e){}})}comSave();try{nCheck()}catch(e){}if(pid&&mine&&!wiz&&!typing())render()},()=>{})}catch(e){}})}
+function comListen(){if(!RDB||comListen.on)return;comListen.on=1;['cposts','ccom','creact'].forEach(c=>{try{RDB.collection(c).onSnapshot(sn=>{const ids=new Set();sn.docs.forEach(d=>{ids.add(d.id);CM[c][d.id]=d.data()});if(!(sn.metadata&&sn.metadata.fromCache)&&!comListen['p'+c]){comListen['p'+c]=1;Object.keys(CM[c]).forEach(k=>{if(!ids.has(k))try{RDB.doc(c+'/'+k).set(JSON.parse(JSON.stringify(CM[c][k]))).catch(syncFail)}catch(e){}})}comSave();try{nCheck();pushSync()}catch(e){}if(pid&&mine&&!wiz&&!typing())render()},()=>{})}catch(e){}})}
 const comSeenK=()=>'desafio-cseen-'+pid;
 const comSeen=()=>+(localStorage.getItem(comSeenK())||0);
 function comMark(){try{localStorage.setItem(comSeenK(),String(Date.now()))}catch(e){}}
@@ -2346,8 +2352,27 @@ function notifList(){
 const nUnread=()=>{if(!pid)return 0;const t=nSeen();return notifList().filter(n=>n.ts>t).length};
 function nToast(t){let el=document.getElementById('ntoast');if(!el){el=document.createElement('button');el.id='ntoast';el.className='ntoast';el.dataset.act='nopen';document.body.appendChild(el)}el.textContent=t;void el.offsetWidth;el.classList.add('in');clearTimeout(nToast.t);nToast.t=setTimeout(()=>el.classList.remove('in'),5200);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}
 function nCheck(){if(!pid||!mine)return;const L=notifList().filter(n=>n.ts>nToastTs);if(!L.length)return;nToastTs=Math.max(nToastTs,...L.map(n=>n.ts));const n=L[0];nToast(L.length>1?'🔔 '+L.length+' novos avisos para você':(n.ic==='💬'||n.ic==='↩️'?'🔔':n.ic)+' '+n.tx)}
+const VAPID='BEHIl58PCpKaWuk-2X3vp52ueOMrtDwuoIOg2i3EsRTSjc5zRc_mxs4RvHcm66udrKmo6DQr0sCzKEphfUCYFsI';
+const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let pushMsg='';
+const pushOn=()=>pushOK()&&Notification.permission==='granted'&&localStorage.getItem('desafio-push-'+pid)==='1';
+function u8(b){const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))}
+async function pushEnable(){
+  try{
+    if(!pushOK()){pushMsg='Este aparelho não aceita avisos aqui. No iPhone, instale o app na Tela de Início e abra por lá.';return}
+    const perm=await Notification.requestPermission();
+    if(perm!=='granted'){pushMsg='Os avisos ficaram bloqueados. Libere nas configurações do navegador para este site.';return}
+    const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+    let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+    localStorage.setItem('desafio-push-'+pid,'1');await pushSave(sub);pushMsg='';
+    try{reg.showNotification('Avisos ligados 🔔',{body:'Você vai receber aqui quando alguém interagir com você.',icon:'icon-192.png',tag:'ok'})}catch(e){}
+  }catch(e){pushMsg='Não consegui ligar os avisos agora. Tente de novo.'}}
+async function pushSave(sub){const u=localStorage.getItem('desafio-uid');if(!u||!db)return;await db.doc('data/users/'+u+'/push').set({pid,sub:sub.toJSON(),ts:Date.now()})}
+async function pushSync(){try{if(!pushOn())return;const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await pushSave(sub)}catch(e){}}
+async function pushOff(){try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();localStorage.removeItem('desafio-push-'+pid);const u=localStorage.getItem('desafio-uid');if(u&&db)await db.doc('data/users/'+u+'/push').set({pid:'',sub:null,ts:Date.now()})}catch(e){}}
 function notifHTML(){const L=notifList(),pv=notifPrev;
-  return `<div class="cmov"><div class="cmsh nsh"><div class="cmtop"><b class="nti">🔔 Avisos</b><button class="cmx" data-act="nclose">Fechar</button></div>${L.length?`<div class="nl">${L.map(n=>`<button class="nit ${n.ts>pv?'new':''}" data-act="ngo" data-v="${n.p}">${avatar(n.u,42)}<span class="nbd"><b>${esc(n.tx)}</b>${n.sub?`<i>“${esc(n.sub.slice(0,90))}”</i>`:''}<small>${ago(n.ts)}</small></span><span class="nic">${n.ic}</span></button>`).join('')}</div>`:`<div class="cemp"><div class="cei">🔔</div><b>Nada por aqui ainda</b><p>Quando alguém reagir, comentar ou responder você, avisamos aqui.</p></div>`}</div></div>`}
+  return `<div class="cmov"><div class="cmsh nsh"><div class="cmtop"><b class="nti">🔔 Avisos</b><button class="cmx" data-act="nclose">Fechar</button></div><div class="npush ${pushOn()?'on':''}"><span class="npi">📲</span><span class="npt"><b>${pushOn()?'Avisos no celular: ligados':'Receber avisos no celular'}</b><small>${pushMsg?esc(pushMsg):pushOn()?'Chega mesmo com o app fechado.':'Chega mesmo com o app fechado. Toque para ativar.'}</small></span><button class="npb" data-act="${pushOn()?'pushoff':'pushon'}">${pushOn()?'Desligar':'Ativar'}</button></div>${L.length?`<div class="nl">${L.map(n=>`<button class="nit ${n.ts>pv?'new':''}" data-act="ngo" data-v="${n.p}">${avatar(n.u,42)}<span class="nbd"><b>${esc(n.tx)}</b>${n.sub?`<i>“${esc(n.sub.slice(0,90))}”</i>`:''}<small>${ago(n.ts)}</small></span><span class="nic">${n.ic}</span></button>`).join('')}</div>`:`<div class="cemp"><div class="cei">🔔</div><b>Nada por aqui ainda</b><p>Quando alguém reagir, comentar ou responder você, avisamos aqui.</p></div>`}</div></div>`}
 function comPost(id,o){if(!mine||mine.cshare===false||CM.cposts[id])return;comPut('cposts',id,Object.assign({id,u:pid,ts:Date.now(),d:TODAY},o))}
 const HEM={rad:'🤩',fel:'😊',cal:'😌',gra:'🥰',ene:'😄',neu:'😐',sur:'😮',can:'😮‍💨',ans:'😰',irr:'😠',med:'😨',tri:'😢'};
 function comUp(id,o){if(!mine||mine.cshare===false)return;const old=CM.cposts[id];if(old&&old.del)return;if(old&&old.tx===o.tx&&old.ti===o.ti)return;comPut('cposts',id,Object.assign({id,u:pid,ts:Date.now(),d:TODAY},o))}
@@ -2628,6 +2653,8 @@ document.addEventListener('click',e=>{
   if(act==='rview')rview=v;
   else if(act==='nopen'){tab='rank';rview='com';notifPrev=nSeen();notifOpen=true;try{localStorage.setItem(NSK(),String(Date.now()))}catch(e){};const tt=document.getElementById('ntoast');if(tt)tt.classList.remove('in')}
   else if(act==='nclose'){notifOpen=false}
+  else if(act==='pushon'){pushEnable().then(()=>render())}
+  else if(act==='pushoff'){pushOff().then(()=>render())}
   else if(act==='ngo'){notifOpen=false;comOpen[v]=true;comFilter='';setTimeout(()=>{const el=document.getElementById('tw-'+v);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})},140)}
   else if(act==='cnew'){comCompose=true;setTimeout(()=>{const t=document.getElementById('cnew');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},60)}
   else if(act==='cclose'){comCompose=false;comDraft.img='';comDraft.tp='';comDraft.err=''}
