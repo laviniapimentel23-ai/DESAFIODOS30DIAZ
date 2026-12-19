@@ -904,6 +904,18 @@ button.cgbtn:active{transform:scale(.98)}button.cgbtn:disabled{opacity:.6}
 .crto{color:#35601f;font-weight:700}
 .crpc{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eef9d4;color:#35601f;border-radius:14px;padding:8px 12px;font-size:12.5px;margin-top:10px}
 .crpc button{border:0!important;background:none!important;color:#35601f!important;padding:0 4px!important;font-size:15px;line-height:1}
+
+button.cbell{display:inline-flex;align-items:center;gap:7px;border:0!important;background:#fff!important;color:#173126!important;font:700 13px/1 'Inter',sans-serif;padding:9px 14px!important;border-radius:99px!important;box-shadow:0 4px 14px rgba(40,60,40,.08)}
+button.cbell b{min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#ff6f9f;color:#fff;font-size:11px;display:inline-grid;place-items:center}
+.cmsh.nsh{min-height:0!important;max-height:88dvh;overflow:auto;border-radius:0 0 28px 28px!important;padding-bottom:18px}
+.nti{font:italic 400 26px/1 'Instrument Serif',Georgia,serif;color:#173126}
+.nl{display:grid;gap:8px}
+button.nit{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0!important;background:#f6f8ee!important;color:#173126!important;border-radius:22px!important;padding:11px 12px!important}
+button.nit.new{background:#e9f9c2!important;box-shadow:0 4px 14px rgba(120,170,40,.16)}
+.nbd{flex:1;min-width:0;display:grid;gap:2px}.nbd b{font:700 14px/1.25 'Inter',sans-serif}.nbd i{font-style:normal;font-size:13px;color:#4d6355;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nbd small{font-size:11.5px;color:#8a978e}
+.nic{font-size:24px;flex:none}
+button.ntoast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top,0px));z-index:90;transform:translate(-50%,-140%);max-width:min(92vw,420px);border:0!important;background:#fff!important;color:#173126!important;font:700 14px/1.3 'Inter',sans-serif;padding:13px 18px!important;border-radius:99px!important;box-shadow:0 14px 36px rgba(40,60,40,.22);transition:transform .4s cubic-bezier(.3,1.2,.5,1);text-align:center}
+button.ntoast.in{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -2315,11 +2327,27 @@ const ctg=k=>CTG.find(x=>x[0]===k);
 try{const o=JSON.parse(localStorage.getItem(CK));if(o){['cposts','ccom','creact'].forEach(k=>{if(o[k])CM[k]=o[k]})}}catch(e){}
 function comSave(){try{localStorage.setItem(CK,JSON.stringify(CM))}catch(e){}}
 function comPut(c,id,v){CM[c][id]=v;comSave();if(RDB)try{RDB.doc(c+'/'+id).set(JSON.parse(JSON.stringify(v))).catch(syncFail)}catch(e){syncFail()}}
-function comListen(){if(!RDB||comListen.on)return;comListen.on=1;['cposts','ccom','creact'].forEach(c=>{try{RDB.collection(c).onSnapshot(sn=>{const ids=new Set();sn.docs.forEach(d=>{ids.add(d.id);CM[c][d.id]=d.data()});if(!(sn.metadata&&sn.metadata.fromCache)&&!comListen['p'+c]){comListen['p'+c]=1;Object.keys(CM[c]).forEach(k=>{if(!ids.has(k))try{RDB.doc(c+'/'+k).set(JSON.parse(JSON.stringify(CM[c][k]))).catch(syncFail)}catch(e){}})}comSave();if(pid&&mine&&!wiz&&!typing())render()},()=>{})}catch(e){}})}
+function comListen(){if(!RDB||comListen.on)return;comListen.on=1;['cposts','ccom','creact'].forEach(c=>{try{RDB.collection(c).onSnapshot(sn=>{const ids=new Set();sn.docs.forEach(d=>{ids.add(d.id);CM[c][d.id]=d.data()});if(!(sn.metadata&&sn.metadata.fromCache)&&!comListen['p'+c]){comListen['p'+c]=1;Object.keys(CM[c]).forEach(k=>{if(!ids.has(k))try{RDB.doc(c+'/'+k).set(JSON.parse(JSON.stringify(CM[c][k]))).catch(syncFail)}catch(e){}})}comSave();try{nCheck()}catch(e){}if(pid&&mine&&!wiz&&!typing())render()},()=>{})}catch(e){}})}
 const comSeenK=()=>'desafio-cseen-'+pid;
 const comSeen=()=>+(localStorage.getItem(comSeenK())||0);
 function comMark(){try{localStorage.setItem(comSeenK(),String(Date.now()))}catch(e){}}
 function comUnseen(){if(!pid)return 0;const t=comSeen();let n=0;Object.values(CM.cposts).forEach(p=>{if(!p.del&&p.u!==pid&&p.ts>t)n++});Object.values(CM.ccom).forEach(c=>{const p=CM.cposts[c.p];if(!c.del&&p&&p.u===pid&&c.u!==pid&&c.ts>t)n++});return n}
+/* ===== avisos (reações, comentários e respostas) ===== */
+const NSK=()=>'desafio-nseen-'+pid;
+function nSeen(){let v=localStorage.getItem(NSK());if(v==null){v=String(Date.now());try{localStorage.setItem(NSK(),v)}catch(e){}}return +v}
+let notifOpen=false,notifPrev=0,nToastTs=Date.now();
+function notifList(){
+  if(!pid)return [];const out=[],pn=id=>{const q=PROFILES.find(x=>x.id===id);return q?q.name:'Alguém'},ok=id=>PROFILES.some(q=>q.id===id);
+  Object.entries(CM.creact).forEach(([k,x])=>{const p=CM.cposts[x.p];if(!x.e||!p||p.del||p.u!==pid||x.u===pid||!ok(x.u))return;out.push({k:'r'+k,ts:x.ts||0,u:x.u,p:x.p,ic:x.e,tx:pn(x.u)+' reagiu à sua postagem'})});
+  Object.entries(CM.ccom).forEach(([k,c])=>{if(c.del||c.u===pid||!ok(c.u))return;const p=CM.cposts[c.p];if(!p||p.del)return;
+    if(c.ru===pid)out.push({k:'c'+k,ts:c.ts||0,u:c.u,p:c.p,ic:'↩️',tx:pn(c.u)+' respondeu seu comentário',sub:c.tx});
+    else if(p.u===pid)out.push({k:'c'+k,ts:c.ts||0,u:c.u,p:c.p,ic:'💬',tx:pn(c.u)+' comentou na sua postagem',sub:c.tx})});
+  return out.sort((a,b)=>b.ts-a.ts).slice(0,40)}
+const nUnread=()=>{if(!pid)return 0;const t=nSeen();return notifList().filter(n=>n.ts>t).length};
+function nToast(t){let el=document.getElementById('ntoast');if(!el){el=document.createElement('button');el.id='ntoast';el.className='ntoast';el.dataset.act='nopen';document.body.appendChild(el)}el.textContent=t;void el.offsetWidth;el.classList.add('in');clearTimeout(nToast.t);nToast.t=setTimeout(()=>el.classList.remove('in'),5200);try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}}
+function nCheck(){if(!pid||!mine)return;const L=notifList().filter(n=>n.ts>nToastTs);if(!L.length)return;nToastTs=Math.max(nToastTs,...L.map(n=>n.ts));const n=L[0];nToast(L.length>1?'🔔 '+L.length+' novos avisos para você':(n.ic==='💬'||n.ic==='↩️'?'🔔':n.ic)+' '+n.tx)}
+function notifHTML(){const L=notifList(),pv=notifPrev;
+  return `<div class="cmov"><div class="cmsh nsh"><div class="cmtop"><b class="nti">🔔 Avisos</b><button class="cmx" data-act="nclose">Fechar</button></div>${L.length?`<div class="nl">${L.map(n=>`<button class="nit ${n.ts>pv?'new':''}" data-act="ngo" data-v="${n.p}">${avatar(n.u,42)}<span class="nbd"><b>${esc(n.tx)}</b>${n.sub?`<i>“${esc(n.sub.slice(0,90))}”</i>`:''}<small>${ago(n.ts)}</small></span><span class="nic">${n.ic}</span></button>`).join('')}</div>`:`<div class="cemp"><div class="cei">🔔</div><b>Nada por aqui ainda</b><p>Quando alguém reagir, comentar ou responder você, avisamos aqui.</p></div>`}</div></div>`}
 function comPost(id,o){if(!mine||mine.cshare===false||CM.cposts[id])return;comPut('cposts',id,Object.assign({id,u:pid,ts:Date.now(),d:TODAY},o))}
 const HEM={rad:'🤩',fel:'😊',cal:'😌',gra:'🥰',ene:'😄',neu:'😐',sur:'😮',can:'😮‍💨',ans:'😰',irr:'😠',med:'😨',tri:'😢'};
 function comUp(id,o){if(!mine||mine.cshare===false)return;const old=CM.cposts[id];if(old&&old.del)return;if(old&&old.tx===o.tx&&old.ti===o.ti)return;comPut('cposts',id,Object.assign({id,u:pid,ts:Date.now(),d:TODAY},o))}
@@ -2359,7 +2387,7 @@ function postHTML(p){
   const cRow=(c,sub)=>{const q=PROFILES.find(x=>x.id===c.u);return q?`<div class="twr2${sub?' sub':''}">${avatar(c.u,sub?26:32)}<div class="grow"><div class="twh"><b>${esc(q.name)}</b><span class="twu">@${q.id}</span><span>· ${ago(c.ts)}</span>${c.u===pid?`<button class="cdel ${comDelC===c.k?'ask':''}" data-act="ccdel" data-v="${c.k}" aria-label="Apagar comentário">${comDelC===c.k?'Apagar?':'🗑️'}</button>`:''}</div><p class="twt">${sub&&c.ru&&PROFILES.some(x=>x.id===c.ru)?`<span class="crto">@${c.ru}</span> `:''}${esc(c.tx)}</p><button class="crpb" data-act="crply" data-v="${p.id}" data-k="${c.k}">↩ Responder</button></div></div>`:''},
   tops=cs.filter(c=>!c.rp||!cs.some(x=>x.k===c.rp)),rpl=comReply[p.id],rpq=rpl&&PROFILES.find(x=>x.id===rpl.u);
   const cl=open?`<div class="twth">${tops.map(c=>{const rs2=cs.filter(x=>x.rp===c.k);return cRow(c,0)+(rs2.length?`<div class="crpl">${rs2.map(x=>cRow(x,1)).join('')}</div>`:'')}).join('')}${rpq?`<div class="crpc"><span>↪ Respondendo a <b>${esc(rpq.name)}</b></span><button data-act="crplyx" data-v="${p.id}" aria-label="Cancelar resposta">✕</button></div>`:''}<div class="cinp">${avatar(pid,32)}<input data-cd="${p.id}" maxlength="200" placeholder="${rpq?'Responder a '+esc(rpq.name):'Poste sua resposta'}" value="${esc(comDraft[p.id]||'')}"><button data-act="cmsend" data-v="${p.id}">Responder</button></div></div>`:'';
-  return `<div class="tw"><div class="twa">${avatar(p.u,42)}</div><div class="twb"><div class="twh"><b>${esc(pr.name)}</b><span class="twu">@${pr.id}</span><span>· ${ago(p.ts)}</span>${mine_?`<button class="cdel ${comDel===p.id?'ask':''}" data-act="cpdel" data-v="${p.id}" aria-label="Apagar">${comDel===p.id?'Apagar?':'⋯'}</button>`:''}</div>${body}<div class="twr"><button class="ccb ${open?'on':''}" data-act="cmtog" data-v="${p.id}"><span>💬</span>${cs.length?`<b>${cs.length}</b>`:''}</button>${rx}</div>${cl}</div></div>`;
+  return `<div class="tw" id="tw-${p.id}"><div class="twa">${avatar(p.u,42)}</div><div class="twb"><div class="twh"><b>${esc(pr.name)}</b><span class="twu">@${pr.id}</span><span>· ${ago(p.ts)}</span>${mine_?`<button class="cdel ${comDel===p.id?'ask':''}" data-act="cpdel" data-v="${p.id}" aria-label="Apagar">${comDel===p.id?'Apagar?':'⋯'}</button>`:''}</div>${body}<div class="twr"><button class="ccb ${open?'on':''}" data-act="cmtog" data-v="${p.id}"><span>💬</span>${cs.length?`<b>${cs.length}</b>`:''}</button>${rx}</div>${cl}</div></div>`;
 }
 function comImgLoad(f){
   if(!f)return;comDraft.err='';
@@ -2396,10 +2424,10 @@ function composeHTML(){
 function communityHTML(){
   comMark();
   const posts=Object.values(CM.cposts).filter(p=>!p.del&&PROFILES.some(x=>x.id===p.u)&&(!comFilter||(p.tp||(p.ty==='meal'?'ref':''))===comFilter)).sort((a,b)=>b.ts-a.ts).slice(0,40),on=mine&&mine.cshare!==false;
-  return `<div class="cflt"><button class="cqk ${comFilter?'':'on'}" data-act="cfilt" data-v="">Tudo</button>${CTG.map(x=>`<button class="cqk ${comFilter===x[0]?'on':''}" data-act="cfilt" data-v="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div><div class="row sp" style="margin:2px 2px 10px"><span class="mini">Refeições, metas e posts do grupo</span><button class="cshr ${on?'on':''}" data-act="cshare">${on?'🔔 Automático: ligado':'🔕 Automático: desligado'}</button></div>
+  return `<div class="cflt"><button class="cqk ${comFilter?'':'on'}" data-act="cfilt" data-v="">Tudo</button>${CTG.map(x=>`<button class="cqk ${comFilter===x[0]?'on':''}" data-act="cfilt" data-v="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div><div class="row sp" style="margin:2px 2px 10px">${(()=>{const n=nUnread();return `<button class="cbell" data-act="nopen">🔔 Avisos${n?`<b>${n>9?'9+':n}</b>`:''}</button>`})()}<button class="cshr ${on?'on':''}" data-act="cshare">${on?'🔔 Automático: ligado':'🔕 Automático: desligado'}</button></div>
   <div class="twf r">${posts.length?posts.map(postHTML).join(''):`<div class="cemp"><div class="cei">💬</div><b>Ainda está quietinho por aqui</b><p>Toque em Postar para escrever o que está pensando. Refeições e metas também aparecem aqui sozinhas.</p></div>`}</div>
   <p class="mini" style="text-align:center;margin:14px 0 0">Peso, ciclo e fotos do corpo nunca vão para a comunidade.</p>
-  <button class="cfab" data-act="cnew"><span>✏️</span> Postar</button>${comCompose?composeHTML():''}`;
+  <button class="cfab" data-act="cnew"><span>✏️</span> Postar</button>${comCompose?composeHTML():''}${notifOpen?notifHTML():''}`;
 }
 const PRZ=[['🍕','1 fatia de pizza'],['🍦','1 bola de sorvete'],['🍫','4 quadradinhos de chocolate'],['🍔','1 hambúrguer artesanal'],['🍰','1 fatia de bolo'],['🥤','1 refri ou suco gelado'],['🍟','1 porção de batata frita'],['🧁','1 doce da padaria'],['🍿','1 pipoca de cinema']];
 const przOpts=k=>{let h=0;for(const c of k)h+=c.charCodeAt(0);return[h%9,(h+3)%9,(h+6)%9]};
@@ -2598,6 +2626,9 @@ document.addEventListener('click',e=>{
   if(act==='phview'){const p=PH.find(x=>x.id===v);if(p){const d=document.createElement('div');d.className='phov';d.innerHTML='<img alt=""><button class="phd">🗑 Apagar foto</button>';d.querySelector('img').src=p.u;d.querySelector('.phd').onclick=ev=>{ev.stopPropagation();phDel(v);d.remove();render()};d.onclick=()=>d.remove();document.body.appendChild(d)}return}
   if(act==='switch'){pid=null;mine=null;if(unsubBody){unsubBody();unsubBody=null}render();return}
   if(act==='rview')rview=v;
+  else if(act==='nopen'){tab='rank';rview='com';notifPrev=nSeen();notifOpen=true;try{localStorage.setItem(NSK(),String(Date.now()))}catch(e){};const tt=document.getElementById('ntoast');if(tt)tt.classList.remove('in')}
+  else if(act==='nclose'){notifOpen=false}
+  else if(act==='ngo'){notifOpen=false;comOpen[v]=true;comFilter='';setTimeout(()=>{const el=document.getElementById('tw-'+v);if(el)el.scrollIntoView({block:'center',behavior:'smooth'})},140)}
   else if(act==='cnew'){comCompose=true;setTimeout(()=>{const t=document.getElementById('cnew');if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}},60)}
   else if(act==='cclose'){comCompose=false;comDraft.img='';comDraft.tp='';comDraft.err=''}
   else if(act==='ctag'){comDraft.tp=comDraft.tp===v?'':v}
