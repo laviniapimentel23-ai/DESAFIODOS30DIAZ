@@ -895,6 +895,8 @@ button.cgbtn:active{transform:scale(.98)}button.cgbtn:disabled{opacity:.6}
 .cgcard.shk{animation:cgshk .4s ease}@keyframes cgshk{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 .cgate .gfo{margin-top:20px}
 @media (min-width:700px){.cgate{align-items:center}.cgate .pgtop{text-align:center}.cgcard{width:100%;max-width:420px}}
+
+.twq.r-hum{background:linear-gradient(150deg,#fde8f3,#efe7ff)}.twq.r-chk{background:linear-gradient(150deg,#fff0e2,#ffe9ef)}.twq.r-sl{background:linear-gradient(150deg,#ece7ff,#e2f0ff)}.twq.r-sw{background:linear-gradient(150deg,#ffe8ee,#fff4dc)}
 </style>
 </head>
 <body>
@@ -2342,10 +2344,10 @@ function postHTML(p){
   const rs=Object.values(CM.creact).filter(x=>x.p===p.id&&x.e),cs=Object.entries(CM.ccom).filter(([k,x])=>x.p===p.id&&!x.del).map(([k,x])=>Object.assign({k},x)).sort((a,b)=>a.ts-b.ts),open=!!comOpen[p.id],mine_=p.u===pid;
   const tags=(p.tg||[]).map(t=>{const m=MTAG.find(x=>x[0]===t);return m?`<i class="ctg">${m[1]} ${m[2]}</i>`:''}).join('');
   const img=p.im&&/^data:image\/jpeg;base64,/.test(p.im)?`<img class="cim" src="${p.im}" alt="">`:'';
-  const big=p.ty==='meta'||p.ty==='streak'||p.ty==='win';
+  const big=p.ty==='meta'||p.ty==='streak'||p.ty==='win'||p.ty==='reg',RT={'o humor':['Como estou hoje','hum'],'o check-in':['Check-in do dia','chk'],'o sono':['Noite de sono','sl'],'os doces':['Doces de hoje','sw']},rt=RT[p.ti]||[p.ti,'x'];
   const verb=p.ty==='meal'?`registrou ${esc((p.ti||'a refeição').toLowerCase())} ${esc(p.ic||'🍽️')}`:p.ty==='reg'?`registrou ${esc(p.ti||'algo')} ${esc(p.ic||'✨')}`:p.ty==='meta'?'bateu uma meta 🎯':p.ty==='streak'?'está pegando fogo 🔥':p.ty==='win'?'ganhou a semana 👑':'';
   const tg_=ctg(p.tp||(p.ty==='meal'?'ref':'')),tagp=tg_?`<span class="ctagp">${tg_[1]} ${tg_[2]}</span>`:'';
-  const body=((verb||tagp)?`<div class="twv">${verb?`<span>${verb}</span>`:''}${tagp}</div>`:'')+(big?`<div class="twq t-${p.ty}"><span class="cbi">${esc(p.ic||'⭐')}</span><div><b>${esc(p.ti||'')}</b><p>${esc(p.tx||'')}</p></div></div>`:`${p.tx?`<p class="twt">${esc(p.tx)}</p>`:''}${tags?`<div class="ctgs">${tags}</div>`:''}${img}`);
+  const body=((verb||tagp)?`<div class="twv">${verb?`<span>${verb}</span>`:''}${tagp}</div>`:'')+(big?`<div class="twq t-${p.ty}${p.ty==='reg'?' r-'+rt[1]:''}"><span class="cbi">${esc(p.ic||'⭐')}</span><div><b>${esc(p.ty==='reg'?rt[0]:(p.ti||''))}</b><p>${esc(p.tx||'')}</p></div></div>`:`${p.tx?`<p class="twt">${esc(p.tx)}</p>`:''}${tags?`<div class="ctgs">${tags}</div>`:''}${img}`);
   const rx=CRX.map(e=>{const n=rs.filter(x=>x.e===e).length,on=rs.some(x=>x.e===e&&x.u===pid);return `<button class="crx ${on?'on':''}" data-act="creact" data-v="${p.id}" data-e="${e}"><span>${e}</span>${n?`<b>${n}</b>`:''}</button>`}).join('');
   const cl=open?`<div class="twth">${cs.map(c=>{const q=PROFILES.find(x=>x.id===c.u);return q?`<div class="twr2">${avatar(c.u,32)}<div class="grow"><div class="twh"><b>${esc(q.name)}</b><span class="twu">@${q.id}</span><span>· ${ago(c.ts)}</span>${c.u===pid?`<button class="cdel ${comDelC===c.k?'ask':''}" data-act="ccdel" data-v="${c.k}" aria-label="Apagar comentário">${comDelC===c.k?'Apagar?':'🗑️'}</button>`:''}</div><p class="twt">${esc(c.tx)}</p></div></div>`:''}).join('')}<div class="cinp">${avatar(pid,32)}<input data-cd="${p.id}" maxlength="200" placeholder="Poste sua resposta" value="${esc(comDraft[p.id]||'')}"><button data-act="cmsend" data-v="${p.id}">Responder</button></div></div>`:'';
   return `<div class="tw"><div class="twa">${avatar(p.u,42)}</div><div class="twb"><div class="twh"><b>${esc(pr.name)}</b><span class="twu">@${pr.id}</span><span>· ${ago(p.ts)}</span>${mine_?`<button class="cdel ${comDel===p.id?'ask':''}" data-act="cpdel" data-v="${p.id}" aria-label="Apagar">${comDel===p.id?'Apagar?':'⋯'}</button>`:''}</div>${body}<div class="twr"><button class="ccb ${open?'on':''}" data-act="cmtog" data-v="${p.id}"><span>💬</span>${cs.length?`<b>${cs.length}</b>`:''}</button>${rx}</div>${cl}</div></div>`;
