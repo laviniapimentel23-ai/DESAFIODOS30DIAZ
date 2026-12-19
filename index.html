@@ -983,12 +983,13 @@ function stat(p){
 }
 function week(p){let pts=0,met=0,ex=0;for(let i=0;i<7;i++){const k=addD(TODAY,-i),r=(p.days||{})[k];if(!r)continue;pts+=dayPts(p,k);ex+=r.exMin||0;if(okDay(p,k,r))met++}return{pts,met,ex}}
 const rec=k=>((mine&&mine.days)||{})[k]||{};
-function setRec(k,patch){mine.days=mine.days||{};mine.days[k]=Object.assign({},mine.days[k],patch);players[pid]=mine;queueSave()}
+function setRec(k,patch){mine.days=mine.days||{};mine.days[k]=Object.assign({},mine.days[k],patch,{ua:Date.now()});players[pid]=mine;queueSave()}
+function mergeMine(a,b){if(!a)return b;if(!b)return a;const top=(a.ts||0)>=(b.ts||0)?a:b,oth=top===a?b:a,o=clone(top);Object.keys(oth).forEach(k=>{if(o[k]===undefined)o[k]=clone(oth[k])});const da=a.days||{},db_=b.days||{},m={};Object.keys(Object.assign({},da,db_)).forEach(k=>{const x=da[k],y=db_[k];m[k]=!x?y:!y?x:((x.ua||0)>(y.ua||0)?x:((y.ua||0)>(x.ua||0)?y:Object.assign({},y,x)))});o.days=clone(m);return o}
 const clone=o=>JSON.parse(JSON.stringify(o));
 function queueSave(){try{comAuto()}catch(e){}clearTimeout(saveT);saveT=setTimeout(saveNow,500)}
-function saveNow(){clearTimeout(saveT);saveT=null;return db.doc('players/'+pid).set(clone(mine)).catch(()=>{})}
+function saveNow(){clearTimeout(saveT);saveT=null;if(mine)mine.ts=Date.now();return db.doc('players/'+pid).set(clone(mine)).catch(()=>{})}
 function syncPts(){try{if(!mine||!mine.start||!pid)return;let ch=0;for(let i=0;i<30;i++){const k=addD(mine.start,i);if(k>TODAY)break;const l=(body.mel||{})[k]||[],mp=l.length?Math.min(3,l.length)+Math.max(0,Math.min(7,dayMeal(k))):0,tp=(((body.tea||{})[k])||[]).length?1:0,r=(mine.days||{})[k];if(!r&&!mp&&!tp)continue;if(((r&&r.mp)||0)!==mp||((r&&r.tp)||0)!==tp){mine.days=mine.days||{};mine.days[k]=Object.assign({},mine.days[k],{mp,tp});players[pid]=mine;ch=1}}if(ch)queueSave()}catch(e){}}
-function queueBody(){syncPts();clearTimeout(bodyT);bodyT=setTimeout(()=>bodyRef.set(clone(body)).catch(()=>{}),500)}
+function queueBody(){syncPts();clearTimeout(bodyT);bodyT=setTimeout(async()=>{bodyT=null;try{const sn=await bodyRef.get();if(sn&&sn.exists){const d=sn.data();['weights','hum','mel','tea'].forEach(k=>{body[k]=Object.assign({},d[k]||{},body[k]||{})})}}catch(e){}bodyRef.set(clone(body)).catch(()=>{})},500)}
 const clampCur=()=>{cur=TODAY<mine.start?mine.start:(TODAY>addD(mine.start,29)?addD(mine.start,29):TODAY)};
 
 function ring(v,max,size,lab,sub){
@@ -2592,12 +2593,13 @@ function meHTML(){
 function pick(id){
   pid=id;mine=players[id]||null;body={weights:{}};tab='home';mk=newMk();mkSolo=false;bodyLoaded=false;mineLoaded=false;
   if(unsubBody)unsubBody();
-  bodyRef=db.collection('data/users/'+uid).doc(id);
+  bodyRef=db.collection('data/users/p-'+id).doc(id);let lastB='';
   unsubBody=bodyRef.onSnapshot(s=>{
     const first=!bodyLoaded;bodyLoaded=true;
-    if(first&&s.exists){const d=s.data();body={height:d.height||'',age:d.age,initial:d.initial,weights:d.weights||{},cyc:d.cyc,hum:d.hum||{},mel:d.mel||{},tea:d.tea||{}};syncPts()}
+    if(s.exists){const d=s.data(),j=JSON.stringify(d);if(first||(!bodyT&&j!==lastB)){lastB=j;body=Object.assign({weights:{}},d,{height:d.height||'',weights:d.weights||{},hum:d.hum||{},mel:d.mel||{},tea:d.tea||{}});syncPts()}}
     (wiz||typing())||render();
   },()=>{});
+  try{const fl='desafio-mig3-'+id;if(!localStorage.getItem(fl)&&uid){let dn=false,un=null;un=db.collection('data/users/'+uid).doc(id).onSnapshot(s=>{if(dn||!s.exists||pid!==id)return;dn=true;try{un&&un()}catch(e){}const d=s.data();['weights','hum','mel','tea'].forEach(k=>{body[k]=Object.assign({},d[k]||{},body[k]||{})});['height','age','initial','cyc'].forEach(k=>{if(body[k]==null||body[k]==='')if(d[k]!=null)body[k]=d[k]});try{localStorage.setItem(fl,'1')}catch(e){}queueBody();(wiz||typing())||render()},()=>{});setTimeout(()=>{try{un&&un()}catch(e){}},9000)}}catch(e){}
   if(mine){clampCur()}else{wiz={step:0,age:25,weight:65,height:165,act:1,sweets:4,goals:[],stress:3,bloat:3,sleep:7}}
   render();window.scrollTo(0,0);
 }
@@ -2849,7 +2851,7 @@ function makeLocalDb(real){
     if(!real||live)return;live=true;
     try{real.collection('players').onSnapshot(sn=>{
       const ids=new Set();let ch=false;
-      sn.docs.forEach(d=>{ids.add(d.id);const path='players/'+d.id;if(typeof pid!=='undefined'&&pid===d.id&&st.docs[path])return;const v=d.data();if(JSON.stringify(st.docs[path])!==JSON.stringify(v)){st.docs[path]=v;ch=true}});
+      sn.docs.forEach(d=>{ids.add(d.id);const path='players/'+d.id;let v=d.data();if(typeof pid!=='undefined'&&pid===d.id&&st.docs[path]){const nv=mergeMine(clone(st.docs[path]),v);if(JSON.stringify(nv)!==JSON.stringify(v)){try{real.doc(path).set(clone(nv)).catch(()=>{})}catch(e){}}v=nv}if(JSON.stringify(st.docs[path])!==JSON.stringify(v)){st.docs[path]=v;ch=true}});
       const fc=sn.metadata&&sn.metadata.fromCache;
       if(!pushed&&!fc){pushed=true;Object.keys(st.docs).filter(k=>k.indexOf('players/')===0).forEach(k=>{if(!ids.has(k.split('/')[1]))try{real.doc(k).set(clone(st.docs[k])).catch(syncFail)}catch(e){}})}
       if(ch){save();notify()}
@@ -2861,7 +2863,7 @@ function makeLocalDb(real){
   };
   function docRef(path){
     return {
-      onSnapshot(cb){const f=()=>cb(docSnap(path));subs.push(f);setTimeout(f,0);seedDoc(path);return ()=>{const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
+      onSnapshot(cb){const f=()=>cb(docSnap(path));subs.push(f);setTimeout(f,0);seedDoc(path);let u2=null;if(real&&path.indexOf('data/users/p-')===0){try{u2=real.doc(path).onSnapshot(sn=>{if(!sn.exists)return;const v=sn.data();if(JSON.stringify(st.docs[path])!==JSON.stringify(v)){st.docs[path]=v;save();notify()}},()=>{})}catch(e){}}return ()=>{if(u2)try{u2()}catch(e){}const i=subs.indexOf(f);if(i>=0)subs.splice(i,1)}},
       set(v){st.docs[path]=clone(v);save();notify();if(real&&(path.indexOf('players/')===0||path.indexOf('data/users/')===0)){try{real.doc(path).set(clone(v)).catch(syncFail)}catch(e){syncFail()}}return Promise.resolve()},
       get(){return Promise.resolve(docSnap(path))}
     };
@@ -2887,7 +2889,7 @@ function makeLocalDb(real){
     ready=true;clearTimeout(timer);
     db.collection('players').onSnapshot(snap=>{
       players={};snap.docs.forEach(d=>{players[d.id]=d.data()});
-      if(pid&&mine&&players[pid]){if(!mineLoaded){mineLoaded=true;mine=players[pid]}players[pid]=mine}
+      if(pid&&mine&&players[pid]){mineLoaded=true;if(mine!==players[pid])mine=mergeMine(mine,players[pid]);players[pid]=mine}
       else if(pid&&!mine&&!wiz&&players[pid]){mine=players[pid];clampCur()}
       if(wiz||typing())return;
       render();
