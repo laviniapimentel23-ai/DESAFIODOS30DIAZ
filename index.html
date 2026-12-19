@@ -943,7 +943,7 @@ const addD=(k,n)=>{const d=parse(k);d.setDate(d.getDate()+n);return key(d)};
 const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
 const fmt=(n,d=1)=>Number(n).toFixed(d).replace('.',',');
 const TODAY=key(new Date());
-const PROFILES=[{id:'lavinia',name:'Lavínia',c1:'#f9c3d8',c2:'#ec93b6'},{id:'thais',name:'Thaís',c1:'#ffe09a',c2:'#f2b24d'},{id:'rayssa',name:'Rayssa',c1:'#b4e3f8',c2:'#74bde3'}];
+const PROFILES=[{id:'lavinia',name:'Lavínia',c1:'#f9c3d8',c2:'#ec93b6'},{id:'thais',name:'Thaís',c1:'#ffe09a',c2:'#f2b24d'},{id:'rayssa',name:'Rayssa',c1:'#b4e3f8',c2:'#74bde3'},{id:'leticia',name:'Letícia',c1:'#e0d2ff',c2:'#a98ef0'}];
 const prof=id=>PROFILES.find(p=>p.id===id)||PROFILES[0];
 const EXS=['Caminhada','Musculação','Corrida','Bike','Yoga/Pilates','Dança','Natação','Outro'];
 const ACTS=['Quase não me exercito','1 a 2 vezes por semana','3 a 4 vezes por semana','5 vezes ou mais'];
@@ -1432,7 +1432,8 @@ const CATD=['Caminhada, corrida, escada','Spinning e pedal','Musculação e func
 const PCH={
   lavinia:{c:CP.pink,acc:()=>`<g class="k-bw" style="transform-origin:76px 34px"><path d="M76 38L92 28L92 48Z" fill="#ff7fa6"/><path d="M76 38L60 28L60 48Z" fill="#ff7fa6"/><circle cx="76" cy="38" r="5" fill="#ffe28f"/></g>`,lash:1},
   thais:{c:CP.yellow,acc:()=>`<g class="k-bw" style="transform-origin:44px 34px">${[0,72,144,216,288].map(a=>`<ellipse cx="44" cy="25" rx="6" ry="8" transform="rotate(${a} 44 34)" fill="#fff"/>`).join('')}<circle cx="44" cy="34" r="5" fill="#ff9ab8"/></g>`},
-  rayssa:{c:CP.blue,acc:()=>`<path d="M52 38Q48 22 58 20M62 36Q62 18 72 18M72 38Q78 22 88 26" fill="none" stroke="${KI}" stroke-width="1.74" stroke-linecap="round"/>${cSpk(84,42,8,'#ffe28f',0)}`}
+  rayssa:{c:CP.blue,acc:()=>`<path d="M52 38Q48 22 58 20M62 36Q62 18 72 18M72 38Q78 22 88 26" fill="none" stroke="${KI}" stroke-width="1.74" stroke-linecap="round"/>${cSpk(84,42,8,'#ffe28f',0)}`},
+  leticia:{c:CP.lilac,acc:()=>`<g class="k-bw" style="transform-origin:78px 34px"><path d="M78 26L81 34L90 35L83 41L85 50L78 45L71 50L73 41L66 35L75 34Z" fill="#ffe28f"/></g>`,lash:1}
 };
 function pchar(p,o){
   o=o||{};const d=PCH[p&&p.id]||PCH.lavinia,c=d.c;
@@ -2098,7 +2099,7 @@ function gateFace2(p){const q=players[p.id],t=q&&q.start?avType(q):'letter';
   if(t==='mascot')return `<div class="pgms">${mascotSVG(q.mascot,'happy',1)}</div>`;
   return `<i class="pgin">${esc(p.name[0])}</i>`}
 function gateHTML(){
-  const blobs=PROFILES.map((p,i)=>`<i class="gbl" style="--c:${p.c2};--x:${[8,82,20][i]}%;--y:${[12,30,86][i]}%;animation-delay:${i*1.3}s"></i>`).join('');
+  const blobs=PROFILES.map((p,i)=>`<i class="gbl" style="--c:${p.c2};--x:${[8,82,20,78][i]}%;--y:${[12,30,86,78][i]}%;animation-delay:${i*1.3}s"></i>`).join('');
   return `<div class="gate g3">${blobs}<div class="pgtop"><span class="pgk">🌿 Desafio 30 dias</span><h1>Quem está <em>desafiando</em> hoje?</h1><p>Toque no seu perfil para entrar.</p></div><div class="pglist">${PROFILES.map((p,i)=>{const q=players[p.id],ok=!!(q&&q.start),s=ok?stat(q):null;
   return `<button class="pcd" data-pick="${p.id}" style="--c1:${p.c1};--c2:${p.c2};animation-delay:${i*.1}s"><span class="pav ${ok?'':'new'}">${gateFace2(p)}${ok?'':'<u>＋</u>'}</span><span class="pgtx"><b>${p.name}</b>${ok?`<span class="pgb"><i>🔥 ${s.streak} ${s.streak===1?'dia':'dias'}</i><i>⭐ ${s.pts} pts</i></span>`:'<span class="pgb"><i class="nw">Criar meu perfil</i></span>'}</span><span class="pgar">›</span></button>`}).join('')}</div><p class="gfo">Cada pessoa tem o seu espaço. Seu peso e seu ciclo ficam só com você.</p></div>`;
 }
