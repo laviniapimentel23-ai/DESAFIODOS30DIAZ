@@ -1875,7 +1875,7 @@ function hmCalHTML(){
 function humorHTML(r){
   const hm=(body.hum||{})[cur]||[], ph=cyPhase(cur);
   return `<div class="card">${jarHTML(monthItems())}</div>
-  <div class="card"><h2>Como você se sente?</h2><div class="hg">${Object.keys(HFN).map(k=>`<button class="hf ${hm.includes(k)?'on':''}" data-act="mood" data-v="${k}" aria-label="${HFN[k]}">${faceSVG(k)}${HFN[k]}</button>`).join('')}</div><p class="mini" style="margin:10px 0 0">Pode marcar mais de um. Só você vê.</p></div>
+  <div class="card"><h2>Como você se sente?</h2><div class="hg">${Object.keys(HFN).map(k=>`<button class="hf ${hm.includes(k)?'on':''}" data-act="mood" data-v="${k}" aria-label="${HFN[k]}">${faceSVG(k)}${HFN[k]}</button>`).join('')}</div><p class="mini" style="margin:10px 0 0">Pode marcar mais de um. O humor do dia aparece na Comunidade (dá para desligar lá).</p></div>
   <div class="card">${hmCalHTML()}</div>
   <div class="card"><span class="lab" style="margin-top:0">Estresse</span>${lvlPick('stress',r.stress,'sc')}<span class="lab">Inchaço</span>${lvlPick('bloat',r.bloat,'sc')}${ph&&['lut','tpm'].includes(ph.ph)?'<p class="mini" style="margin:10px 0 0">🌧️ Perto da menstruação é comum ficar inchada por retenção de líquidos. Olhe a tendência, não o dia.</p>':''}</div>`;
 }
@@ -2312,6 +2312,9 @@ const comSeen=()=>+(localStorage.getItem(comSeenK())||0);
 function comMark(){try{localStorage.setItem(comSeenK(),String(Date.now()))}catch(e){}}
 function comUnseen(){if(!pid)return 0;const t=comSeen();let n=0;Object.values(CM.cposts).forEach(p=>{if(!p.del&&p.u!==pid&&p.ts>t)n++});Object.values(CM.ccom).forEach(c=>{const p=CM.cposts[c.p];if(!c.del&&p&&p.u===pid&&c.u!==pid&&c.ts>t)n++});return n}
 function comPost(id,o){if(!mine||mine.cshare===false||CM.cposts[id])return;comPut('cposts',id,Object.assign({id,u:pid,ts:Date.now(),d:TODAY},o))}
+const HEM={rad:'🤩',fel:'😊',cal:'😌',gra:'🥰',ene:'😄',neu:'😐',sur:'😮',can:'😮‍💨',ans:'😰',irr:'😠',med:'😨',tri:'😢'};
+function comUp(id,o){if(!mine||mine.cshare===false)return;const old=CM.cposts[id];if(old&&old.del)return;if(old&&old.tx===o.tx&&old.ti===o.ti)return;comPut('cposts',id,Object.assign({id,u:pid,ts:Date.now(),d:TODAY},o))}
+function comMood(){if(cur!==TODAY||!mine||!mine.start||mine.cshare===false)return;const l=(body.hum||{})[TODAY]||[];if(!l.length)return;comUp(pid+'_'+TODAY+'_hum',{tp:'des',ty:'reg',ic:'🫶',ti:'o humor',tx:l.map(k=>(HEM[k]||'')+' '+(HFN[k]||k)).join(' · ')})}
 function comAuto(){
   if(!mine||!mine.start||mine.cshare===false||TODAY<mine.start)return;
   const n=diff(TODAY,mine.start)+1;if(n>30)return;const r=(mine.days||{})[TODAY]||{};
@@ -2319,6 +2322,10 @@ function comAuto(){
   if(r.salt===true)A('salt',{tp:'vit',ty:'meta',ic:'🧂',ti:'Sem sal hoje',tx:'Dia '+n+' sem sal adicionado e sem ultraprocessados.'});
   if((r.water||0)>=(r.wg||8)&&r.water)A('water',{tp:'vit',ty:'meta',ic:'💧',ti:'Meta de água batida',tx:r.water+' copos hoje.'});
   if((r.exMin||0)>=20)A('ex',{tp:'trn',ty:'meta',ic:'🏃',ti:'Treinou hoje',tx:r.exMin+' min'+(r.exT?' · '+r.exT:'')});
+  const LV=['','muito baixo','baixo','médio','alto','muito alto'],U=(k,o)=>comUp(pid+'_'+TODAY+'_'+k,o);
+  if(r.stress||r.bloat)U('chk',{tp:'des',ty:'reg',ic:'🧘',ti:'o check-in',tx:(r.stress?'Estresse '+LV[r.stress]:'')+(r.stress&&r.bloat?' · ':'')+(r.bloat?'Inchaço '+LV[r.bloat]:'')});
+  if(r.sleep!=null&&r.sleep!=='')U('sl',{tp:'vit',ty:'reg',ic:'😴',ti:'o sono',tx:'Dormiu '+String(r.sleep).replace('.',',')+' h'});
+  if(typeof r.sweets==='number')U('sw',{tp:'vit',ty:'reg',ic:'🍬',ti:'os doces',tx:r.sweets===0?'Zero doces hoje 🎉':r.sweets+(r.sweets===1?' doce':' doces')+' hoje'});
   const hm=[3,7,14,21,30].filter(m=>stat(mine).streak>=m).pop();
   if(hm)comPost(pid+'_streak_'+hm,{tp:'vit',ty:'streak',ic:'🔥',ti:hm+' dias seguidos',tx:'Sequência de '+hm+' dias com a meta cumprida!'});
 }
@@ -2336,7 +2343,7 @@ function postHTML(p){
   const tags=(p.tg||[]).map(t=>{const m=MTAG.find(x=>x[0]===t);return m?`<i class="ctg">${m[1]} ${m[2]}</i>`:''}).join('');
   const img=p.im&&/^data:image\/jpeg;base64,/.test(p.im)?`<img class="cim" src="${p.im}" alt="">`:'';
   const big=p.ty==='meta'||p.ty==='streak'||p.ty==='win';
-  const verb=p.ty==='meal'?`registrou ${esc((p.ti||'a refeição').toLowerCase())} ${esc(p.ic||'🍽️')}`:p.ty==='meta'?'bateu uma meta 🎯':p.ty==='streak'?'está pegando fogo 🔥':p.ty==='win'?'ganhou a semana 👑':'';
+  const verb=p.ty==='meal'?`registrou ${esc((p.ti||'a refeição').toLowerCase())} ${esc(p.ic||'🍽️')}`:p.ty==='reg'?`registrou ${esc(p.ti||'algo')} ${esc(p.ic||'✨')}`:p.ty==='meta'?'bateu uma meta 🎯':p.ty==='streak'?'está pegando fogo 🔥':p.ty==='win'?'ganhou a semana 👑':'';
   const tg_=ctg(p.tp||(p.ty==='meal'?'ref':'')),tagp=tg_?`<span class="ctagp">${tg_[1]} ${tg_[2]}</span>`:'';
   const body=((verb||tagp)?`<div class="twv">${verb?`<span>${verb}</span>`:''}${tagp}</div>`:'')+(big?`<div class="twq t-${p.ty}"><span class="cbi">${esc(p.ic||'⭐')}</span><div><b>${esc(p.ti||'')}</b><p>${esc(p.tx||'')}</p></div></div>`:`${p.tx?`<p class="twt">${esc(p.tx)}</p>`:''}${tags?`<div class="ctgs">${tags}</div>`:''}${img}`);
   const rx=CRX.map(e=>{const n=rs.filter(x=>x.e===e).length,on=rs.some(x=>x.e===e&&x.u===pid);return `<button class="crx ${on?'on':''}" data-act="creact" data-v="${p.id}" data-e="${e}"><span>${e}</span>${n?`<b>${n}</b>`:''}</button>`}).join('');
@@ -2380,7 +2387,7 @@ function communityHTML(){
   const posts=Object.values(CM.cposts).filter(p=>!p.del&&PROFILES.some(x=>x.id===p.u)&&(!comFilter||(p.tp||(p.ty==='meal'?'ref':''))===comFilter)).sort((a,b)=>b.ts-a.ts).slice(0,40),on=mine&&mine.cshare!==false;
   return `<div class="cflt"><button class="cqk ${comFilter?'':'on'}" data-act="cfilt" data-v="">Tudo</button>${CTG.map(x=>`<button class="cqk ${comFilter===x[0]?'on':''}" data-act="cfilt" data-v="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div><div class="row sp" style="margin:2px 2px 10px"><span class="mini">Refeições, metas e posts do grupo</span><button class="cshr ${on?'on':''}" data-act="cshare">${on?'🔔 Automático: ligado':'🔕 Automático: desligado'}</button></div>
   <div class="twf r">${posts.length?posts.map(postHTML).join(''):`<div class="cemp"><div class="cei">💬</div><b>Ainda está quietinho por aqui</b><p>Toque em Postar para escrever o que está pensando. Refeições e metas também aparecem aqui sozinhas.</p></div>`}</div>
-  <p class="mini" style="text-align:center;margin:14px 0 0">Peso, ciclo, humor e fotos do corpo nunca vão para a comunidade.</p>
+  <p class="mini" style="text-align:center;margin:14px 0 0">Peso, ciclo e fotos do corpo nunca vão para a comunidade.</p>
   <button class="cfab" data-act="cnew"><span>✏️</span> Postar</button>${comCompose?composeHTML():''}`;
 }
 const PRZ=[['🍕','1 fatia de pizza'],['🍦','1 bola de sorvete'],['🍫','4 quadradinhos de chocolate'],['🍔','1 hambúrguer artesanal'],['🍰','1 fatia de bolo'],['🥤','1 refri ou suco gelado'],['🍟','1 porção de batata frita'],['🧁','1 doce da padaria'],['🍿','1 pipoca de cinema']];
@@ -2612,7 +2619,7 @@ document.addEventListener('click',e=>{
   else if(act==='cyset'){const q=cyRec(cyDate);q.f=+v?(q.f>0?q.f:1):0;cyClean(cyDate);queueBody()}
   else if(act==='cywk'){if(v<=TODAY)cyDate=v}
   else if(act==='goper'){tab='reg';regSec='per';setTimeout(()=>window.scrollTo(0,0))}
-  else if(act==='mood'){const o=bd('hum'),l=o[cur]||[],i=l.indexOf(v);if(i<0){l.push(v);justK=cur+'|'+v}else l.splice(i,1);o[cur]=l;queueBody()}
+  else if(act==='mood'){const o=bd('hum'),l=o[cur]||[],i=l.indexOf(v);if(i<0){l.push(v);justK=cur+'|'+v}else l.splice(i,1);o[cur]=l;queueBody();try{comMood()}catch(e){}}
   else if(act==='hmon'){const q=new Date(+hmM.slice(0,4),+hmM.slice(5,7)-1+ +v,1);hmM=q.getFullYear()+'-'+pz(q.getMonth()+1)+'-01'}
   else if(act==='hday'){if(v<=TODAY&&(!mine||v>=mine.start))cur=v}
   else if(act==='sleepset')setRec(cur,{sleep:+v});
