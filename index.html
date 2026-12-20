@@ -924,6 +924,22 @@ button.npb{border:0!important;background:#173126!important;color:#fff!important;
 .npush.on button.npb{background:#fff!important;color:#173126!important}
 
 .cal{grid-template-columns:repeat(7,minmax(0,1fr))!important}.cc{min-width:0;overflow:hidden}.pds{gap:2px!important;height:auto!important;min-height:8px;flex-wrap:wrap;justify-content:center;max-width:100%}.pd{width:5.5px!important;height:5.5px!important}.pd.no{box-shadow:inset 0 0 0 1.5px var(--bad)}
+
+.fsr{display:flex;align-items:center;gap:8px;background:#f7f4f2;border:1px solid #ebe5e0;border-radius:16px;padding:4px 12px;margin:8px 0 4px}.fsr input{border:0!important;background:transparent!important;padding:10px 0!important;box-shadow:none!important;flex:1;font-size:15px;min-width:0}
+.msc span{flex:1;min-width:0}.msc.pos{width:auto;font-size:inherit;text-align:left}.mbig.pos,.mdots div.pos{width:auto;font-size:inherit;text-align:inherit}.fsr input:focus{outline:none!important;border:0!important;box-shadow:none!important}.fsr:focus-within{border-color:#a9dc66}.frl{grid-template-columns:minmax(0,1fr)}.fres{width:100%;box-sizing:border-box}.fres .grow{min-width:0}
+.fsub{font-size:12px;font-weight:700;color:#8a8fa0;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.mf .chips.fchip button{font-size:13px}
+.fcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fcg button{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 12px!important;border-radius:16px!important;background:#fbfaf8!important;border:1px solid #ebe5e0!important;color:#2a2622!important;font-size:13px;font-weight:600;line-height:1.2}.fcg button span{font-size:20px}
+.frl{display:grid;gap:6px;max-height:340px;overflow:auto;margin:4px 0}.fres{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 12px!important;border-radius:14px!important;background:#fbfaf8!important;border:1px solid #efeae5!important;color:#2a2622!important}.fres b{display:block;font-size:14px}.fres small{display:block;font-size:12px;color:#8a8fa0;font-weight:500}.fres em{font-style:normal;font-weight:800;font-size:18px;color:#11121a}
+.fna{font-style:normal;font-size:11px;font-weight:700;border-radius:99px;padding:3px 8px;white-space:nowrap}.fna.ok{background:#e6f9cf;color:#2f6a10}.fna.me{background:#fff1d6;color:#8a5a00}.fna.wa{background:#ffe0e4;color:#b03a4a}.fna.hs{background:#eef0f5;color:#5a6075}
+.fct{font-size:14px}.fbk,.fnew{background:transparent!important;border:0!important;color:#5a6075!important;font-size:13px;font-weight:700;padding:6px 0!important}.fnew{display:block;margin-top:8px;color:#2f6a10!important}
+.fits{display:grid;gap:6px;margin:4px 0 6px}.fit{display:flex;align-items:center;gap:10px;background:#f2fbe6;border:1px solid #d6efb4;border-radius:16px;padding:9px 10px 9px 12px}.fit b{font-size:14px;display:block}.fmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}.fmeta small{font-size:12px;color:#6a7060}
+.fpo{background:#fff!important;border:1px solid #d6efb4!important;border-radius:99px!important;padding:3px 9px!important;font-size:12px;color:#2f6a10!important;font-weight:700}
+.fst{display:flex;align-items:center;gap:6px}.fst button,.fit .fx{width:30px;height:30px;padding:0!important;border-radius:50%!important;background:#fff!important;border:1px solid #d6efb4!important;color:#2f6a10!important;font-weight:800}.fst em{font-style:normal;font-weight:800;min-width:16px;text-align:center}
+.fsod{background:#f7f4f2;border-radius:16px;padding:10px 12px;margin:0 0 6px;font-size:13px}.fsod .smt{margin-top:8px}
+.fwhy{display:block;font-size:11.5px;font-weight:600;color:#5a6075;margin-top:3px;line-height:1.35}
+.fold summary{cursor:pointer;font-size:13px;font-weight:700;color:#5a6075;margin:12px 0 6px}
+.fnf{background:#fbfaf8;border:1px solid #ebe5e0;border-radius:18px;padding:12px;margin:6px 0}.fnf input{width:100%}
 </style>
 </head>
 <body>
@@ -1520,10 +1536,10 @@ function saltSugarHTML(r){
   return seg+(salT==='sal'?saltHTML(r):sugarHTML(r,allow,sw));
 }
 function saltHTML(r){
-  const mg=sodMg(r),pct=Math.min(1,mg/2000);
+  const mi=sodMg(r),mn=melNa(cur),mg=mi+mn,pct=Math.min(1,mg/2000);
   let str=0;for(let i=0;i<30;i++){const k=addD(cur,-i);if(diff(k,mine.start)<0)break;const x=rec(k);if(x.salt===true)str++;else if(i===0&&x.salt===undefined)continue;else break}
   const dots=Array.from({length:7},(_,i)=>{const k=addD(cur,i-6),x=rec(k);return `<div class="sd ${x.salt===true?'ok':x.salt===false?'no':''} ${k===cur?'now':''}"><i>${x.salt===true?'✓':x.salt===false?'✕':''}</i><span>${dowL(k)}</span></div>`}).join('');
-  const hint=mg>0&&r.salt!==false?`<div class="shint">Você marcou itens ultraprocessados hoje. Quer registrar como escorregada? <button data-act="salt" data-v="0">Marcar</button></div>`:'';
+  const hint=mi>0&&r.salt!==false?`<div class="shint">Você marcou itens ultraprocessados hoje. Quer registrar como escorregada? <button data-act="salt" data-v="0">Marcar</button></div>`:'';
   return `<div class="card wcard wsl"><div class="row sp"><h2>Sal e ultraprocessados</h2>${str>0?`<span class="chip lime">🔥 ${str} ${str>1?'dias seguidos':'dia'}</span>`:''}</div>
   <p class="mini" style="margin:2px 0 12px">Hoje você ficou sem adicionar sal e sem ultraprocessados?</p>
   <div class="sbig"><button data-act="salt" data-v="1" class="${r.salt===true?'on':''}"><span>✅</span>Sem sal<br><small>deu certo</small></button><button data-act="salt" data-v="0" class="bad ${r.salt===false?'on':''}"><span>😬</span>Escorreguei<br><small>tudo bem, amanhã tem mais</small></button></div>
@@ -1531,8 +1547,8 @@ function saltHTML(r){
   <div class="card wcard wsl"><div class="row sp"><h2>Medidor de sódio</h2><span class="chip">${mg?'≈ '+nf(mg)+' mg':'0 mg'}</span></div>
   <div class="smt"><div class="smf" style="width:${Math.max(mg?3:0,pct*100)}%"></div><i class="smk" style="left:100%"></i></div>
   <div class="smm"><span>0</span><span>limite da OMS: 2.000 mg/dia</span></div>
-  <p class="mini" style="margin:8px 0 0">${mg===0?'Marque abaixo os itens salgados que você comer. É só uma estimativa dos itens que mais pesam.':mg>=2000?'Só esses itens já passam do limite diário. O sódio dos outros alimentos entra além disso.':`Só esses itens já são cerca de ${Math.round(mg/20)}% do limite diário. O sódio dos outros alimentos entra além disso.`}</p>${hint}</div>
-  <div class="card wcard wsl"><h2>O que você comeu hoje?</h2><p class="mini" style="margin:0 0 10px">Toque no + a cada porção. Valores aproximados de produtos comuns; confira o rótulo do seu.</p>${itemGrid('sodL',SODI,r.sodL||{})}</div>
+  ${mn?`<p class="mini" style="margin:8px 0 0">Refeições registradas: ≈ ${nf(mn)} mg · itens marcados abaixo: ${nf(mi)} mg</p>`:''}<p class="mini" style="margin:8px 0 0">${mn?(mg>=2000?'Passou do limite de hoje. Amanhã, prefira comida de casa com menos sal.':`Hoje você está em cerca de ${Math.round(mg/20)}% do limite.`):mg===0?'Marque abaixo os itens salgados que você comer. É só uma estimativa dos itens que mais pesam.':mg>=2000?'Só esses itens já passam do limite diário. O sódio dos outros alimentos entra além disso.':`Só esses itens já são cerca de ${Math.round(mg/20)}% do limite diário. O sódio dos outros alimentos entra além disso.`}</p>${hint}</div>
+  <div class="card wcard wsl"><h2>O que você comeu hoje?</h2><p class="mini" style="margin:0 0 10px">Use para o que não entrou nas refeições. Toque no + a cada porção. Valores aproximados de produtos comuns; confira o rótulo do seu.</p>${itemGrid('sodL',SODI,r.sodL||{})}</div>
   <div class="card wcard wsl"><h2>Trocas fáceis</h2><ul class="tips"><li>🍋 Limão, alho, cebola, ervas e pimenta dão sabor sem sal.</li><li>🏷️ No rótulo, olhe o sódio em mg por porção, e não só o sal.</li><li>🥣 Prontos e instantâneos concentram sódio, até os que não parecem salgados.</li><li>🥗 Cozinhar em casa deixa você no controle do sal.</li></ul>${srcHTML(['W'])}</div>`;
 }
 function sugarHTML(r,allow,sw){
@@ -1555,7 +1571,7 @@ const MFEEL=[['bem','😌','Bem'],['inc','🎈','Inchada'],['son','😴','Sonole
 const MPT={veg:1,fru:1,pro:1,gra:1,ult:-1,doc:-1,beb:-1,sal:-1};
 const mScore=tg=>(tg||[]).reduce((a,t)=>a+(MPT[t]||0),0);
 const mLab=n=>n>=3?['🌟','Prato campeão']:n===2?['😋','Boa escolha']:n===1?['🙂','Tá ok']:n===0?['😐','Neutro']:['🫠','Vamos equilibrar'];
-const dayMeal=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+mScore(x.tg),0);
+const dayMeal=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+eScore(x),0);
 const sgn=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const phMine=()=>PH.filter(x=>x.p===pid);
@@ -1564,24 +1580,116 @@ function mealHTML(){
   const lb=mLab(l.length?Math.round(dsc/l.length):0);
   const summ=`<div class="card wcard wml"><div class="row sp"><h2>Seu dia</h2><span class="chip">${slots.size}/6 horários</span></div>
   <div class="msum"><div class="mbig ${dsc>0?'pos':dsc<0?'neg':''}"><b>${sgn(dsc)}</b><span>pontos de refeição hoje</span></div><div class="mwk"><b>${sgn(wsc)}</b><span>últimos 7 dias</span></div></div>
-  <div class="mdots">${MEALS.map(m=>{const es=l.filter(x=>x.t===m[0]),sc=es.reduce((a,x)=>a+mScore(x.tg),0);return `<div class="${es.length?'on '+(sc>0?'pos':sc<0?'neg':''):''}"><span>${m[1]}</span>${es.length?`<i>${sgn(sc)}</i>`:''}</div>`}).join('')}</div>
+  <div class="mdots">${MEALS.map(m=>{const es=l.filter(x=>x.t===m[0]),sc=es.reduce((a,x)=>a+eScore(x),0);return `<div class="${es.length?'on '+(sc>0?'pos':sc<0?'neg':''):''}"><span>${m[1]}</span>${es.length?`<i>${sgn(sc)}</i>`:''}</div>`}).join('')}</div>
   <div class="mst"><div><b>${vg}</b><span>refeições com verdura ou fruta</span></div><div><b>${ul}</b><span>com ultraprocessado ou doce</span></div></div>
-  <p class="mini" style="margin:8px 0 0">${!l.length?'Cada escolha no prato dá ou tira 1 ponto: verdura, fruta, proteína e arroz/feijão/integral somam; ultraprocessado, doce, bebida adoçada e muito salgado tiram.':`${lb[0]} ${lb[1]}. Só observe, sem culpa: o que muda o jogo é o padrão da semana.`}</p></div>`;
+  ${l.some(x=>x.na!=null)?`<div class="fsod" style="margin-top:10px"><div class="row sp"><span>Sódio das refeições <b>≈ ${nf(melNa(cur))} mg</b></span><span class="mini">limite: 2.000</span></div><div class="smt"><div class="smf" style="width:${Math.max(3,Math.min(100,melNa(cur)/20))}%;${melNa(cur)>2000?'background:#ef8d8d':''}"></div></div></div>`:''}<p class="mini" style="margin:8px 0 0">${!l.length?'Busque o que você comeu. Cada refeição ganha +1 por grupo (verdura, fruta, proteína, grão ou raiz) e +1 se tiver bastante fibra; perde por açúcar adicionado, ultraprocessado, fritura e sódio alto.':`${lb[0]} ${lb[1]}. Só observe, sem culpa: o que muda o jogo é o padrão da semana.`}</p>${srcHTML(['T'])}</div>`;
   const cards=MEALS.map(m=>{
     const es=l.map((x,i)=>({x,i})).filter(e=>e.x.t===m[0]),ph=phMine().filter(p=>p.d===cur&&p.s===m[0]);
     const ed=melE&&melE.t===m[0]?mealForm(m):'';
-    const rows=es.map(({x,i})=>{const q=MQ.find(a=>a[0]===x.q)||MQ[1],f=MFEEL.find(a=>a[0]===x.f);return `<div class="mrow"><span class="msp ${mScore(x.tg)>0?'pos':mScore(x.tg)<0?'neg':''}">${sgn(mScore(x.tg))}</span><div class="grow"><div class="mtg">${(x.tg||[]).map(t=>{const z=MTAG.find(a=>a[0]===t);return z?`<i>${z[1]} ${z[2]}</i>`:''}).join('')}</div><div class="mini">${x.h?x.h+' · ':''}${q[1]} ${q[2]}${f?' · '+f[1]+' '+f[2]:''}${x.x?' · '+esc(x.x):''}</div></div><button data-act="melopen" data-v="${m[0]}" data-d="${i}" aria-label="Editar">✎</button><button data-act="meldel" data-v="${i}" aria-label="Remover">✕</button></div>`}).join('');
+    const rows=es.map(({x,i})=>{const q=MQ.find(a=>a[0]===x.q)||MQ[1],f=MFEEL.find(a=>a[0]===x.f);return `<div class="mrow"><span class="msp ${eScore(x)>0?'pos':eScore(x)<0?'neg':''}">${sgn(eScore(x))}</span><div class="grow"><div class="mtg">${x.it&&x.it.length?x.it.map(it=>`<i>${it.q>1?it.q+'× ':''}${esc(it.n||'')}</i>`).join(''):(x.tg||[]).map(t=>{const z=MTAG.find(a=>a[0]===t);return z?`<i>${z[1]} ${z[2]}</i>`:''}).join('')}</div><div class="mini">${x.h?x.h+' · ':''}${x.na!=null?'≈ '+nf(x.na)+' mg de sódio · ':''}${q[1]} ${q[2]}${f?' · '+f[1]+' '+f[2]:''}${x.x?' · '+esc(x.x):''}</div></div><button data-act="melopen" data-v="${m[0]}" data-d="${i}" aria-label="Editar">✎</button><button data-act="meldel" data-v="${i}" aria-label="Remover">✕</button></div>`}).join('');
     const th=ph.length?`<div class="mph">${ph.map(p=>`<img src="${p.u}" alt="" data-act="phview" data-v="${p.id}">`).join('')}</div>`:'';
     return `<div class="card wcard wml mc ${es.length||ph.length?'has':''}"><div class="row sp"><div class="row" style="gap:10px"><span class="mem">${m[1]}</span><b>${m[2]}</b></div><div class="row" style="gap:6px"><label class="mb lbi" aria-label="Foto">📷<input type="file" accept="image/*" class="pin" data-k="meal" data-s="${m[0]}" data-g="ref"></label>${ed?'':`<button class="mb pl" data-act="melopen" data-v="${m[0]}" data-d="-1">＋ Add</button>`}</div></div>${rows}${th}${ed}</div>`}).join('');
   return summ+cards+(phErr?`<p class="mini" style="color:#c0505f">${phErr}</p>`:'');
 }
-function mealForm(m){
+function mealForm(m){return mealFormNew(m)}
+function mealFormOld(m){
   const d=melD,sc=mScore(d.tg),lb=mLab(sc);return `<div class="mf"><div class="msc ${sc>0?'pos':sc<0?'neg':''}"><b>${d.tg.length?sgn(sc):'0'}</b><span>${d.tg.length?lb[0]+' '+lb[1]:'Marque o que tinha no prato'}</span></div><span class="lab">O que tinha no prato?</span><div class="chips mt">${MTAG.map(t=>{const p=MPT[t[0]];return `<button data-act="meltag" data-v="${t[0]}" class="${d.tg.includes(t[0])?'on':''} ${p>0?'gp':'gn'}">${t[1]} ${t[2]} <small>${sgn(p)}</small></button>`}).join('')}</div>
   <span class="lab">Como foi?</span><div class="chips">${MQ.map(q=>`<button data-act="melq" data-v="${q[0]}" class="${d.q===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
   <span class="lab">Como se sentiu depois?</span><div class="chips">${MFEEL.map(q=>`<button data-act="melf" data-v="${q[0]}" class="${d.f===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
   <div class="mhx"><label>Hora <input type="time" id="melh" value="${d.h}"></label><input id="melx" maxlength="80" value="${esc(d.x)}" placeholder="Anotação (opcional)"></div>
   <label class="photobtn pfm lbi">📷 Adicionar foto da refeição<input type="file" accept="image/*" class="pin" data-k="meal" data-s="${m[0]}" data-g="ref"></label><div class="two" style="margin-top:12px"><button data-act="melcancel">Cancelar</button><button class="main" data-act="melsave" style="margin:0">Salvar</button></div></div>`;
 }
+/* ===== base de alimentos (TACO, NEPA/UNICAMP) ===== */
+const FCAT=[['cafe','🥖','Cuscuz, pães e café'],['raiz','🍠','Macaxeira e raízes'],['feij','🍛','Arroz, feijão e grãos'],['carn','🍗','Carnes, frango e peixe'],['ovol','🥚','Ovos, leite e queijos'],['frut','🥭','Frutas'],['verd','🥬','Verduras e legumes'],['bebi','🥤','Bebidas'],['prat','🍲','Pratos prontos'],['lanc','🥨','Lanches e industrializados'],['doce','🍬','Doces'],['gord','🧈','Manteiga, óleos e molhos'],['meus','⭐','Adicionados pelo grupo']];
+const FDEF=['t533','t53','t488','t471','t129','t551','t3','t561','t182','t461','t410','t186'];
+const SALC=[['p','🤏','Pouco sal',120],['n','🧂','Sal normal',300],['b','🧂','Bem salgado',550]];
+const FXNA=[['p','Pouco sal',60],['m','Sal médio',350],['a','Muito sal',800]];
+let FOODS=null,FMAP={},FX={},fQ='',fC='',fNew=null;
+const fnorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function foodsReady(){if(FOODS)return true;if(!window.TACO)return false;FOODS=window.TACO.map(a=>({id:'t'+a[0],n:a[1],tn:a[2],c:a[3],g:a[4],fl:a[5],na:a[6],fi:a[7],pr:a[8],kc:a[9],po:a[10],k:a[11]}));FOODS.forEach(f=>{FMAP[f.id]=f});return true}
+function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=1';s.onload=()=>{foodsReady();if(melD&&!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
+function fxPut(x){if(!x||!x.n||!x.id)return;FX[x.id]=Object.assign({},x,{c:'meus',k:fnorm(x.n),po:[[x.pl||'1 porção',100]],fi:+x.fi||0,pr:+x.pr||0})}
+function fxListen(){try{(body.fx||[]).forEach(fxPut)}catch(e){}if(!RDB||fxListen.on)return;fxListen.on=1;try{RDB.collection('foods').onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data();if(x)fxPut(Object.assign({},x,{id:d.id}))})},()=>{})}catch(e){}}
+const fGet=id=>FMAP[id]||FX[id]||null;
+function fLv(f){if(f.fl.includes('h'))return['hs','sal de casa'];const p=f.po[0],mg=f.na*p[1]/100;return mg>=400?['wa','muito sal']:mg>=150?['me','sal médio']:['ok','pouco sal']}
+function mealCalc(d){
+  let na=0,fi=0,pr=0,hs=0,s=0,u=0,fr=!!d.fr;const gs=new Set(),why=[];
+  (d.it||[]).forEach(it=>{const f=fGet(it.i);if(!f||!it.q)return;const p=f.po[it.u]||f.po[0],g=p[1]*it.q;na+=f.na*g/100;fi+=f.fi*g/100;pr+=f.pr*g/100;if(f.g)gs.add(f.g);if(f.fl.includes('s'))s=1;if(f.fl.includes('u'))u=1;if(f.fl.includes('f'))fr=true;if(f.fl.includes('h'))hs+=g});
+  const sl=SALC.find(x=>x[0]===(d.sl||'n'))||SALC[1],add=hs*sl[3]/100;na+=add;
+  let sc=0;const GN={veg:'verdura ou legume',fru:'fruta',pro:'proteína',gra:'grão ou raiz'};
+  ['veg','fru','pro','gra'].forEach(k=>{if(gs.has(k)){sc++;why.push('+1 '+GN[k])}});
+  if(fi>=6){sc++;why.push('+1 fibra')}
+  if(s){sc--;why.push('−1 açúcar adicionado')}
+  if(u){sc--;why.push('−1 ultraprocessado')}
+  if(fr){sc--;why.push('−1 fritura')}
+  if(na>1500){sc-=2;why.push('−2 muito sódio')}else if(na>800){sc--;why.push('−1 sódio alto')}
+  const tg=[...gs];if(u)tg.push('ult');if(s)tg.push('doc');if(na>800)tg.push('sal');
+  return{na:Math.round(na),fi:Math.round(fi*10)/10,pr:Math.round(pr),sc,why,tg,hs:hs>0,add:Math.round(add)};
+}
+const eScore=x=>x&&x.sc!=null?x.sc:mScore(x&&x.tg);
+const melNa=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+(x.na||0),0);
+function fRecent(){const c={};Object.values(body.mel||{}).forEach(l=>(l||[]).forEach(x=>(x.it||[]).forEach(it=>{c[it.i]=(c[it.i]||0)+1})));const r=Object.keys(c).sort((a,b)=>c[b]-c[a]).filter(fGet);FDEF.forEach(i=>{if(r.length<12&&!r.includes(i)&&fGet(i))r.push(i)});return r.slice(0,12)}
+function fSearch(q){q=fnorm(q).trim();if(!q)return[];const ws=q.split(/\s+/),r=[];for(const f of Object.values(FX).concat(FOODS||[])){if(ws.every(w=>f.k.includes(w)))r.push(f);if(r.length>=30)break}return r}
+function fRow(f){const l=fLv(f);return `<button class="fres" data-act="fadd" data-v="${f.id}"><span class="grow"><b>${esc(f.n)}</b><small>${esc(f.po[0][0])}${f.c==='meus'?' · do grupo':''}</small></span><i class="fna ${l[0]}">${l[1]}</i><em aria-hidden="true">＋</em></button>`}
+function fListHTML(){
+  if(!foodsReady())return '<p class="mini">Carregando a lista de alimentos…</p>';
+  if(fQ.trim()){const r=fSearch(fQ);return (r.length?`<div class="frl">${r.map(fRow).join('')}</div>`:`<p class="mini" style="margin:6px 0">Nada com “${esc(fQ)}”.</p>`)+`<button class="fnew" data-act="fnew">＋ Adicionar “${esc(fQ.trim())}” à lista do grupo</button>`}
+  if(fC){const c=FCAT.find(x=>x[0]===fC)||FCAT[0],l=fC==='meus'?Object.values(FX):FOODS.filter(f=>f.c===fC);return `<div class="row sp" style="margin:4px 0"><b class="fct">${c[1]} ${c[2]}</b><button class="fbk" data-act="fcat" data-v="">✕ Fechar</button></div><div class="frl">${l.length?l.slice(0,80).map(fRow).join(''):'<p class="mini">Ainda não tem nada aqui.</p>'}</div>`}
+  const rc=fRecent();
+  return `<div class="fsub">Seus de sempre</div><div class="chips fchip">${rc.map(i=>{const f=fGet(i);return `<button data-act="fadd" data-v="${i}">${esc(f.n)}</button>`}).join('')}</div><div class="fsub">Ou procure por grupo</div><div class="fcg">${FCAT.filter(c=>c[0]!=='meus'||Object.keys(FX).length).map(c=>`<button data-act="fcat" data-v="${c[0]}"><span>${c[1]}</span>${c[2]}</button>`).join('')}</div><button class="fnew" data-act="fnew">＋ Não achei: adicionar alimento</button>`;
+}
+function fRes(){const el=document.getElementById('fres');if(el)el.innerHTML=fListHTML()}
+function fItemsHTML(d){
+  if(!d.it.length)return '';
+  return `<div class="fits">${d.it.map((it,j)=>{const f=fGet(it.i);if(!f)return `<div class="fit"><div class="grow"><b>${esc(it.n||'Alimento')}</b></div><button class="fx" data-act="fq" data-v="${j}" data-d="-99" aria-label="Remover">✕</button></div>`;const p=f.po[it.u]||f.po[0],g=p[1]*it.q,mg=Math.round(f.na*g/100);
+    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':'≈ '+nf(mg)+' mg de sódio'}</small></div></div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
+}
+function fNewHTML(){
+  const x=fNew;return `<div class="fnf"><b>Novo alimento para o grupo</b><p class="mini" style="margin:2px 0 8px">Fica salvo e aparece na busca de todas.</p>
+  <input id="fnn" maxlength="40" value="${esc(x.n)}" placeholder="Nome (ex.: queijo coalho)"><input id="fnp" maxlength="30" value="${esc(x.pl)}" placeholder="Porção (ex.: 1 fatia)" style="margin-top:8px">
+  <span class="lab">Grupo</span><div class="chips">${FCAT.filter(c=>c[0]!=='meus').map(c=>`<button data-act="fnc" data-v="${c[0]}" class="${x.c===c[0]?'on':''}">${c[1]} ${c[2]}</button>`).join('')}</div>
+  <span class="lab">Quanto sal tem uma porção?</span><div class="chips">${FXNA.map(q=>`<button data-act="fns" data-v="${q[0]}" class="${x.sl===q[0]?'on':''}">${q[1]}</button>`).join('')}</div>
+  <span class="lab">É…</span><div class="chips"><button data-act="fnt" data-v="s" class="${x.s?'on':''}">🍬 doce ou adoçado</button><button data-act="fnt" data-v="u" class="${x.u?'on':''}">📦 industrializado</button><button data-act="fnt" data-v="f" class="${x.f?'on':''}">🍳 frito</button></div>
+  ${x.err?`<p class="mini" style="color:#c0505f">${x.err}</p>`:''}<div class="two" style="margin-top:12px"><button data-act="fncancel">Cancelar</button><button class="main" data-act="fnsave" style="margin:0">Adicionar</button></div></div>`;
+}
+function fNewSave(){
+  const x=fNew,n=x.n.trim();if(n.length<2){x.err='Escreva o nome do alimento.';render();return}
+  const GG={frut:'fru',verd:'veg',carn:'pro',ovol:'pro',raiz:'gra',feij:'gra'},fl=(x.s?'s':'')+(x.u?'u':'')+(x.f?'f':''),id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const o={n:n.slice(0,40),pl:(x.pl.trim()||'1 porção').slice(0,30),uc:x.c,g:(x.s||x.u)?'':(GG[x.c]||''),fl,na:(FXNA.find(q=>q[0]===x.sl)||FXNA[0])[2],by:pid,ts:Date.now()};
+  fxPut(Object.assign({id},o));if(!Array.isArray(body.fx))body.fx=[];body.fx.push(Object.assign({id},o));queueBody();
+  try{RDB&&RDB.doc('foods/'+id).set(o).catch(()=>{})}catch(e){}
+  if(melD)melD.it.push({i:id,q:1,u:0,n:o.n});fNew=null;fQ='';fC='';render();
+}
+function mealFormNew(m){
+  foodLoad();const d=melD,has=d.it.length,c=has?mealCalc(d):null,sc=has?c.sc:mScore(d.tg),lb=mLab(sc),old=melE&&melE.i>=0?(((body.mel||{})[cur]||[])[melE.i]||{}):{},day=melNa(cur)-(old.na||0)+(has?c.na:0)+sodMg(rec(cur)),pct=Math.min(100,day/20);
+  const box=`<div class="msc ${sc>0?'pos':sc<0?'neg':''}"><b>${has||d.tg.length?sgn(sc):'0'}</b><span>${has||d.tg.length?lb[0]+' '+lb[1]:'Busque o que tinha no prato'}${has&&c.why.length?`<small class="fwhy">${c.why.join(' · ')}</small>`:''}</span></div>`;
+  const sod=has?`<div class="fsod"><div class="row sp"><span>Sódio desta refeição <b>≈ ${nf(c.na)} mg</b></span><span class="mini">dia: ${nf(day)} de 2.000</span></div><div class="smt"><div class="smf" style="width:${Math.max(3,pct)}%;${day>2000?'background:#ef8d8d':''}"></div></div>${c.hs?`<small class="mini">Inclui ≈ ${nf(c.add)} mg do sal de cozinha (estimativa).</small>`:''}</div>`:'';
+  const prep=`<span class="lab">Como foi preparado?</span><div class="chips">${SALC.map(q=>`<button data-act="fsl" data-v="${q[0]}" class="${(d.sl||'n')===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}<button data-act="ffr" class="${d.fr?'on':''}">🍳 Teve fritura</button></div>`;
+  const legacy=!has?`<details class="fold" ${d.tg.length?'open':''}><summary>Sem tempo? Marcar só os grupos</summary><div class="chips mt">${MTAG.map(t=>{const p=MPT[t[0]];return `<button data-act="meltag" data-v="${t[0]}" class="${d.tg.includes(t[0])?'on':''} ${p>0?'gp':'gn'}">${t[1]} ${t[2]} <small>${sgn(p)}</small></button>`}).join('')}</div></details>`:'';
+  return `<div class="mf">${box}${sod}<span class="lab">O que tinha no prato?</span>${fItemsHTML(d)}
+  ${fNew?fNewHTML():`<div class="fsr"><span aria-hidden="true">🔎</span><input id="fsrch" value="${esc(fQ)}" autocomplete="off" placeholder="Buscar: cuscuz, macaxeira, pão…"></div><div id="fres">${fListHTML()}</div>`}
+  ${has?prep:legacy}
+  <span class="lab">Como foi?</span><div class="chips">${MQ.map(q=>`<button data-act="melq" data-v="${q[0]}" class="${d.q===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
+  <span class="lab">Como se sentiu depois?</span><div class="chips">${MFEEL.map(q=>`<button data-act="melf" data-v="${q[0]}" class="${d.f===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
+  <div class="mhx"><label>Hora <input type="time" id="melh" value="${d.h}"></label><input id="melx" maxlength="80" value="${esc(d.x)}" placeholder="Anotação (opcional)"></div>
+  <label class="photobtn pfm lbi">📷 Adicionar foto da refeição<input type="file" accept="image/*" class="pin" data-k="meal" data-s="${m[0]}" data-g="ref"></label><p class="mini" style="margin:8px 0 0">Valores da tabela TACO (Unicamp) por porção caseira aproximada.</p><div class="two" style="margin-top:12px"><button data-act="melcancel">Cancelar</button><button class="main" data-act="melsave" style="margin:0">Salvar</button></div></div>`;
+}
+function foodAct(act,v,a){
+  if(act==='fadd'&&melD){if(!fGet(v))return true;const ex=melD.it.find(x=>x.i===v);if(ex)ex.q++;else melD.it.push({i:v,q:1,u:0,n:fGet(v).n});fQ='';fC='';render();return true}
+  if(act==='fq'&&melD){const it=melD.it[+v];if(it){it.q+= +a.dataset.d;if(it.q<=0)melD.it.splice(+v,1)}render();return true}
+  if(act==='fpor'&&melD){const it=melD.it[+v],f=it&&fGet(it.i);if(f){it.u=(it.u+1)%f.po.length}render();return true}
+  if(act==='fcat'){fC=v||'';fQ='';render();return true}
+  if(act==='fsl'&&melD){melD.sl=v;render();return true}
+  if(act==='ffr'&&melD){melD.fr=!melD.fr;render();return true}
+  if(act==='fnew'){fNew={n:fQ.trim(),pl:'1 porção',c:fC&&fC!=='meus'?fC:'lanc',sl:'p',s:0,u:0,f:0};render();return true}
+  if(act==='fnc'&&fNew){fNew.c=v;render();return true}
+  if(act==='fns'&&fNew){fNew.sl=v;render();return true}
+  if(act==='fnt'&&fNew){fNew[v]=fNew[v]?0:1;render();return true}
+  if(act==='fncancel'){fNew=null;render();return true}
+  if(act==='fnsave'&&fNew){fNewSave();return true}
+  return false;
+}
+
 /* fotos (guardadas só neste aparelho) */
 const PTAG=[['ref','🍽️','Refeição'],['cor','🪞','Corpo'],['dia','😊','Meu dia'],['out','✨','Outra']];
 let PH=[],phDb=null;
@@ -1643,7 +1751,7 @@ function teaPick(){
   else if(p==='lut'){main=bl>=4?'erv':'gin';alts=['cam','hor','erv'].filter(x=>x!==main);ctx='Fase lútea: a progesterona sobe e o intestino costuma ficar mais lento.'}
   else if(p){main=bl>=4?'gin':'hor';alts=['gin','cam','hor'].filter(x=>x!==main);ctx='Fase de mais energia.'}
   else{main=bl>=4?'gin':(st>=4||sl<6)?'cam':'hor';alts=['gin','cam','erv','hor'].filter(x=>x!==main);ctx=''}
-  const ex=[];if(bl>=4)ex.push('Você marcou inchaço alto hoje.');if(st>=4)ex.push('Estresse alto hoje.');if(sl<6)ex.push('Pouco sono hoje.');if(typeof sodMg==='function'&&sodMg(r)>=1000)ex.push('Hoje teve bastante sódio: reforce a água.');
+  const ex=[];if(bl>=4)ex.push('Você marcou inchaço alto hoje.');if(st>=4)ex.push('Estresse alto hoje.');if(sl<6)ex.push('Pouco sono hoje.');if(typeof sodMg==='function'&&sodMg(r)+melNa(cur)>=1000)ex.push('Hoje teve bastante sódio: reforce a água.');
   return{main,alts:alts.slice(0,3),ctx:(ctx+' '+ex.join(' ')).trim(),ph:p}
 }
 const PF={
@@ -2148,6 +2256,7 @@ function waterGoal(k){
   return{w,base,ex,ml,cups:Math.max(4,Math.min(16,Math.ceil(ml/250)))};
 }
 const SRC={A:['Cleveland Clinic — por que o peso oscila','https://health.clevelandclinic.org/weight-fluctuations'],B:['Henry Ford Health — variação diária do peso','https://www.henryford.com/blog/2021/04/daily-weight-change-explained'],C:['Hum Nutr Clin Nutr, 1982 — 1 g de glicogênio retém ~3,2 g de água','https://pubmed.ncbi.nlm.nih.gov/6811511/'],D:['Am J Clin Nutr, 1992 — glicogênio e perda de peso inicial','https://pubmed.ncbi.nlm.nih.gov/1615908'],E:['EFSA (2010) — ingestão adequada de água','https://knowledge4policy.ec.europa.eu/health-promotion-knowledge-gateway/defining-water-recommendations-3_en'],F:['EFSA e IOM — água total e bebidas (tabela)','https://pmc.ncbi.nlm.nih.gov/articles/PMC4473081/table/Tab1']};
+SRC.T=['TACO — Tabela Brasileira de Composição de Alimentos, 4ª ed. (NEPA/Unicamp, 2011)','https://www.cfn.org.br/index.php/biblioteca/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/'];
 const srcHTML=ks=>`<div class="wsrc"><b>Fontes</b>${ks.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0]}</a>`).join('')}</div>`;
 SRC.W=['OMS — alimentação saudável (sódio menor que 2 g/dia, açúcares livres menores que 10% da energia)','https://www.who.int/news-room/fact-sheets/detail/healthy-diet'];
 SRC.G1=['Gengibre na dor da cólica — meta-análise (J Integr Complement Med, 2024)','https://pubmed.ncbi.nlm.nih.gov/38770631/'];
@@ -2400,14 +2509,14 @@ function comThumb(fid){return new Promise(res=>{const p=PH.find(x=>x.id===fid);i
 async function comMeal(day,e){
   try{if(day!==TODAY||!mine||mine.cshare===false||!e)return;const id=pid+'_'+day+'_m_'+e.t,old=CM.cposts[id];if(old&&old.del)return;
     const im=e.f?await comThumb(e.f):'',m=MEALS.find(x=>x[0]===e.t)||['','🍽️','Refeição'];
-    comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),im});
+    comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),fn:(e.it||[]).map(o=>o.n).filter(Boolean).slice(0,8),im});
     if(rview==='com'&&tab==='rank'&&!typing())render()}catch(err){}
 }
 function ago(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'agora';if(m<60)return 'há '+m+' min';const h=Math.round(m/60);if(h<24)return 'há '+h+' h';const d=Math.round(h/24);return d===1?'ontem':'há '+d+' dias'}
 function postHTML(p){
   const pr=PROFILES.find(x=>x.id===p.u);if(!pr)return '';
   const rs=Object.values(CM.creact).filter(x=>x.p===p.id&&x.e),cs=Object.entries(CM.ccom).filter(([k,x])=>x.p===p.id&&!x.del).map(([k,x])=>Object.assign({k},x)).sort((a,b)=>a.ts-b.ts),open=!!comOpen[p.id],mine_=p.u===pid;
-  const tags=(p.tg||[]).map(t=>{const m=MTAG.find(x=>x[0]===t);return m?`<i class="ctg">${m[1]} ${m[2]}</i>`:''}).join('');
+  const tags=p.fn&&p.fn.length?p.fn.map(n=>`<i class="ctg">${esc(n)}</i>`).join(''):(p.tg||[]).map(t=>{const m=MTAG.find(x=>x[0]===t);return m?`<i class="ctg">${m[1]} ${m[2]}</i>`:''}).join('');
   const img=p.im&&/^data:image\/jpeg;base64,/.test(p.im)?`<img class="cim" src="${p.im}" alt="">`:'';
   const big=p.ty==='meta'||p.ty==='streak'||p.ty==='win'||p.ty==='reg',RT={'o humor':['Como estou hoje','hum'],'o check-in':['Check-in do dia','chk'],'o sono':['Noite de sono','sl'],'os doces':['Doces de hoje','sw']},rt=RT[p.ti]||[p.ti,'x'];
   const verb=p.ty==='meal'?`registrou ${esc((p.ti||'a refeição').toLowerCase())} ${esc(p.ic||'🍽️')}`:p.ty==='reg'?`registrou ${esc(p.ti||'algo')} ${esc(p.ic||'✨')}`:p.ty==='meta'?'bateu uma meta 🎯':p.ty==='streak'?'está pegando fogo 🔥':p.ty==='win'?'ganhou a semana 👑':'';
@@ -2644,12 +2753,13 @@ document.addEventListener('click',e=>{
   if(act==='teasel'){teaSel=v;render();window.scrollTo(0,0);return}
   if(act==='teadone'){const o=bd('tea'),l=o[cur]||[],i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);o[cur]=l;queueBody();render();return}
   if(act==='salt2'){salT=v;render();return}
-  if(act==='melopen'){const d=+a.dataset.d,l=(body.mel||{})[cur]||[],x=d>=0?l[d]:null;melE={t:v,i:d};melD={tg:(x&&x.tg||[]).slice(),q:x?x.q:'n',f:x?x.f||'':'',h:x?x.h||nowT():nowT(),x:x?x.x||'':''};render();return}
+  if(foodAct(act,v,a))return;
+  if(act==='melopen'){const d=+a.dataset.d,l=(body.mel||{})[cur]||[],x=d>=0?l[d]:null;melE={t:v,i:d};melD={tg:(x&&x.tg||[]).slice(),q:x?x.q:'n',f:x?x.f||'':'',h:x?x.h||nowT():nowT(),x:x?x.x||'':'',it:(x&&x.it||[]).map(o=>Object.assign({},o)),sl:x&&x.sl||'n',fr:!!(x&&x.fr)};fQ='';fC='';fNew=null;foodLoad();render();return}
   if(act==='meltag'&&melD){const i=melD.tg.indexOf(v);if(i>=0)melD.tg.splice(i,1);else melD.tg.push(v);render();return}
   if(act==='melq'&&melD){melD.q=v;render();return}
   if(act==='melf'&&melD){melD.f=melD.f===v?'':v;render();return}
-  if(act==='melcancel'){melE=null;melD=null;render();return}
-  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.f,h:melD.h};if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();comMeal(cur,e);render();return}
+  if(act==='melcancel'){melE=null;melD=null;fNew=null;fQ='';fC='';render();return}
+  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.f,h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();comMeal(cur,e);render();return}
   if(act==='phtag'){phTag=v;render();return}
   if(act==='phadd'){phCtx={s:a.dataset.s||'',g:a.dataset.g||'dia'};phErr='';const x=document.getElementById('phy');if(x){x.value='';x.click()}return}
   if(act==='phdel'){phDel(v);render();return}
@@ -2733,6 +2843,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   if(e.target.id==='mkname'&&mk){mk.name=e.target.value.slice(0,14);return}
+  if(e.target.id==='fsrch'){fQ=e.target.value;fC='';fRes();return}
+  if(e.target.id==='fnn'){if(fNew)fNew.n=e.target.value;return}
+  if(e.target.id==='fnp'){if(fNew)fNew.pl=e.target.value;return}
   if(e.target.id==='melx'){if(melD)melD.x=e.target.value;return}
   if(e.target.id==='melh'){if(melD)melD.h=e.target.value;return}
   const k=e.target.dataset&&e.target.dataset.wiz;
