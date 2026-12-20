@@ -1256,6 +1256,12 @@ function mascotSVG(m,mood,still){
     ex=`<g fill="#aab4c8"><circle cx="86" cy="16" r="8"/><circle cx="96" cy="14" r="9"/><circle cx="105" cy="18" r="7"/><rect x="82" y="16" width="28" height="9" rx="4.5"/></g><path class="fl" d="M90 28v6M99 28v7M106 28v6" stroke="#7fd0ff" stroke-width="2.4" stroke-linecap="round"/>`}
   if(mood==='sleepy'){eyes=eyeS(5);mouth=`<circle cx="0" cy="15" r="3" ${ST} stroke-width="2.6"/>`;
     ex=`<text class="rise" x="86" y="30" font-size="15" font-weight="800" fill="#cbbfff">z</text><text class="rise" style="animation-delay:1.2s" x="98" y="20" font-size="11" font-weight="800" fill="#cbbfff">z</text>`}
+  if(mood==='cozy'){eyes=eyeS(5);mouth=`<circle cx="-23" cy="9" r="6.5" fill="#ff8aa8" opacity=".55"/><circle cx="23" cy="9" r="6.5" fill="#ff8aa8" opacity=".55"/><path d="M-5 16Q0 13 5 16" ${ST} stroke-width="3"/>`;
+    ex=`<g class="tw"><path transform="translate(100 26)" d="M0 7C-11 -1 -8 -10 0 -4C8 -10 11 -1 0 7Z" fill="#ff7aa0"/></g><text class="rise" x="12" y="34" font-size="12" font-weight="800" fill="#ffb3c6">z</text>`}
+  if(mood==='tpm'){mouth=brow('M-24 -14L-9 -9M24 -14L9 -9')+`<circle cx="-24" cy="9" r="6.5" fill="#ff8aa8" opacity=".5"/><circle cx="24" cy="9" r="6.5" fill="#ff8aa8" opacity=".5"/><path d="M-8 17Q-4 13 0 17Q4 21 8 17" ${ST} stroke-width="3"/>`;
+    ex=`<circle class="rise" cx="100" cy="40" r="5" fill="none" stroke="#9fd4ff" stroke-width="2"/><circle class="rise" style="animation-delay:.8s" cx="110" cy="28" r="3.5" fill="none" stroke="#9fd4ff" stroke-width="2"/><circle class="rise" style="animation-delay:1.6s" cx="94" cy="22" r="2.5" fill="none" stroke="#9fd4ff" stroke-width="1.8"/>`}
+  if(mood==='calm'){eyes=eyeS(5);mouth=`<path d="M-6 13Q0 18 6 13" ${ST} stroke-width="3"/>`;
+    ex=`<path class="tw" transform="translate(100 24)" d="M4 -9A9 9 0 1 0 4 9A7 7 0 1 1 4 -9Z" fill="#d6c8ff"/>`}
   const G=geo(m.shape,s),HH=[0,12,20,30,24,18,36,22,32,24,22,26],nkY=Math.min(s.f+27,G.by-8),fr=G.row(s.f+8),nr=G.row(nkY);
   const sc=m.acc?Math.min(.9,62/(64+HH[m.acc]-G.ty)):1,hs=Math.max(.72,Math.min(1.05,(G.tw+12)/24)),ns=Math.max(.55,Math.min(1,nr[1]/30));
   const wO=m.acc?`<g transform="translate(60 66) scale(${sc.toFixed(3)}) translate(-60 -64)">`:'';
@@ -2811,6 +2817,8 @@ function cyShareHTML(){
   const lv=body.cySh||'off',O=[['off','🔒 Não compartilhar','seu ciclo fica só com você'],['tpm','🫧 Só TPM e menstruação','as amigas veem só quando você estiver nesses dias'],['fase','🌙 Fase do ciclo','energia alta, meio do ciclo, desacelerando, TPM e menstruação']];
   return `<div class="card wcard"><h2>Compartilhar com o grupo</h2><p class="mini" style="margin:2px 0 10px">Você escolhe o que as amigas veem na Lua do grupo. Ovulação, janela fértil, datas e sintomas nunca são mostrados.</p>${O.map(o=>`<button class="cysh ${lv===o[0]?'on':''}" data-act="cysh" data-v="${o[0]}" aria-pressed="${lv===o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>`;
 }
+const CYMOOD={m:'cozy',f:'strong',c:'diva',l:'calm',t:'tpm'};
+function cyAv(id,size,c){const q=players[id];if(c&&q&&avType(q)==='mascot')return `<div class="av mav" style="width:${size}px;height:${size}px">${mascotSVG(q.mascot,CYMOOD[c]||'happy')}</div>`;return avatar(id,size)}
 const GCYS={m:['#FFE3EA','#A8274B'],f:['#DDF6E8','#1B6E46'],c:['#FFF2C9','#7A5800'],l:['#EEE8FF','#5236B8'],t:['#E1F0FF','#1D5A92']};
 function groupMoonHTML(){
   const ppl=PROFILES.map(p=>({p,q:players[p.id]})).filter(x=>x.q&&x.q.start),sh=ppl.filter(x=>x.q.cyp&&x.q.cyp.s);
@@ -2832,6 +2840,7 @@ function groupMoonHTML(){
   const used={};const dots=today.map(x=>{const c=x.q.cyp;let d;if(c.lv==='fase'&&c.n&&c.len){d=(c.n-1)/c.len*28}else{const a=GCYARC.find(z=>z[0]===x.c);d=(a[1]+a[2])/2}
     const key=Math.round(d/2);used[key]=(used[key]||0)+1;d+=(used[key]-1)*1.25;const[px,py]=P(d,R);
     defs+=`<linearGradient id="gmA${x.p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${x.p.c1}"/><stop offset="1" stop-color="${x.p.c2}"/></linearGradient>`;
+    const q=x.q;if(avType(q)==='mascot'){const ms=mascotSVG(q.mascot,CYMOOD[x.c]||'happy').replace('<svg ','<svg x="'+f1(px-21)+'" y="'+f1(py-23)+'" width="42" height="42" style="width:42px;height:42px" ');return `<circle cx="${f1(px)}" cy="${f1(py)}" r="17" fill="#fff" fill-opacity=".85" filter="url(#gmSh)"/>${ms}`}
     return `<g filter="url(#gmSh)"><circle cx="${f1(px)}" cy="${f1(py)}" r="15" fill="url(#gmA${x.p.id})" stroke="#fff" stroke-width="3"/></g><text x="${f1(px)}" y="${f1(py+4.6)}" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">${esc(x.p.name[0])}</text>`}).join('');
   const tpm=today.filter(x=>x.c==='t').length,men=today.filter(x=>x.c==='m').length;
   const sum=tpm?[tpm+' na TPM',men?'e '+men+(men>1?' menstruadas':' menstruada'):'hoje']:men?[men+(men>1?' menstruadas':' menstruada'),'hoje']:today.length?['Tudo calmo','hoje']:['Sem fases','hoje'];
@@ -2841,7 +2850,7 @@ function groupMoonHTML(){
   const nn=x=>x.p.id===pid?'Você':x.p.name,nm=a=>{a=a.slice().sort((x,y)=>(y.p.id===pid)-(x.p.id===pid));return a.length>1?a.slice(0,-1).map(nn).join(', ')+' e '+nn(a[a.length-1]):nn(a[0])};
   const order={t:0,m:1,l:2,c:3,f:4};
   const rows=today.slice().sort((x,y)=>(x.p.id===pid)-(y.p.id===pid)||order[x.c]-order[y.c]).map(x=>{const dd=cyDayIn(x.q,TODAY),hard=x.c==='t'||x.c==='m',me=x.p.id===pid,op=careOpen===x.p.id,[bg,fg]=GCYS[x.c];
-    return `<li class="gmr${op?' on':''}"><div class="gmrw">${avatar(x.p.id,36)}<div class="grow"><b>${esc(me?'Você':x.p.name)}</b><span class="gmph" style="background:${bg};color:${fg}">${GCY[x.c][0]} ${GCY[x.c][1]}${hard&&dd?` · dia ${dd[0]}/${dd[1]}`:''}</span></div>${hard&&!me?`<button class="gmcb" data-act="careo" data-v="${x.p.id}" aria-expanded="${op}" aria-label="Mandar carinho para ${esc(x.p.name)}">🫶<span class="gmcbt"> Carinho</span></button>`:''}</div>${op?`<div class="gmcl">${CARE.map((m,i)=>`<button data-act="cares" data-v="${x.p.id}" data-i="${i}">${m}</button>`).join('')}</div>`:''}</li>`}).join('');
+    return `<li class="gmr${op?' on':''}"><div class="gmrw">${cyAv(x.p.id,40,x.c)}<div class="grow"><b>${esc(me?'Você':x.p.name)}</b><span class="gmph" style="background:${bg};color:${fg}">${GCY[x.c][0]} ${GCY[x.c][1]}${hard&&dd?` · dia ${dd[0]}/${dd[1]}`:''}</span></div>${hard&&!me?`<button class="gmcb" data-act="careo" data-v="${x.p.id}" aria-expanded="${op}" aria-label="Mandar carinho para ${esc(x.p.name)}">🫶<span class="gmcbt"> Carinho</span></button>`:''}</div>${op?`<div class="gmcl">${CARE.map((m,i)=>`<button data-act="cares" data-v="${x.p.id}" data-i="${i}">${m}</button>`).join('')}</div>`:''}</li>`}).join('');
   const notes=[];
   Object.entries(groups).filter(([k,a])=>a.length>1).forEach(([k,a])=>notes.push(['✨',`<b>${esc(nm(a))}</b> estão ${k==='t'?'na TPM':k==='m'?'menstruadas':'em “'+GCY[k][1].toLowerCase()+'”'} juntas. Desafio em dupla: ${GDUO[k]}.`]));
   const nx=[];sh.forEach(x=>{if(x.p.id===pid)return;for(let i=1;i<=7;i++){const k=addD(TODAY,i);if(cyOf(x.q,k)==='t'&&cyOf(x.q,addD(k,-1))!=='t'){nx.push(x);break}}});
