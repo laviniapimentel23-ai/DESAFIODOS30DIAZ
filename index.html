@@ -1023,8 +1023,8 @@ button.npb{border:0!important;background:#173126!important;color:#fff!important;
 .gmh{font:italic 400 30px/1 'Instrument Serif',Georgia,serif;letter-spacing:0}
 .gms{font-size:12.5px;color:var(--mute);font-weight:500}
 .gmp{margin:10px 0 0;color:var(--mute);font-size:14.5px;line-height:1.45}
-.gmhero{display:flex;align-items:center;gap:16px;margin:14px 0 4px}
-.gmsv{flex:0 0 112px;width:112px;height:112px}
+.gmhero{margin:14px -6px 4px;padding:10px 8px;border-radius:26px;background:radial-gradient(120% 90% at 15% 0%,#F3ECFF 0,transparent 60%),radial-gradient(100% 80% at 100% 100%,#FFEAF1 0,transparent 60%),linear-gradient(180deg,#FBF9FF,#FFF8FA)}
+.gmsv{display:block;width:100%;max-width:320px;height:auto;margin:0 auto;font-family:'Inter Tight',-apple-system,sans-serif}
 .gmn{font:italic 400 52px/.9 'Instrument Serif',Georgia,serif}
 .gmnl{font-size:14px;font-weight:600;margin-top:4px;max-width:16ch;line-height:1.3}
 .gml{list-style:none;margin:12px 0 0;padding:0}
@@ -2803,14 +2803,26 @@ function groupMoonHTML(){
   const meOff=!(mine&&mine.cyp);
   const shareBtn=t=>`<button class="gmb" data-act="goper">${t}</button>`;
   if(!sh.length)return `<div class="gmo"><div class="gmtop"><b class="gmh">Lua do grupo</b></div><p class="gmp">Quando as amigas escolherem compartilhar o ciclo, cada uma aparece aqui na sua fase, com espaço pra mandar carinho nos dias difíceis.</p>${meOff?shareBtn('Escolher o que compartilhar'):''}</div>`;
-  const cx=60,cy=60,R=47,P=(d,r)=>{const a=-Math.PI/2+d/28*2*Math.PI;return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
-  const arcs=GCYARC.map(([k,a0,a1])=>{const[x0,y0]=P(a0+0.3,R),[x1,y1]=P(a1-0.3,R);return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${a1-a0>14?1:0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="${GCY[k][2]}" stroke-width="7" fill="none" stroke-linecap="round"/>`}).join('');
+  const cx=150,cy=150,R=112,ang=d=>-Math.PI/2+d/28*2*Math.PI,P=(d,r)=>{const a=ang(d);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},f1=n=>n.toFixed(1);
+  const GG={m:['#FFC2D2','#FF7E9F'],f:['#B5F2D2','#52D39A'],c:['#FFEDB3','#FFC94A'],l:['#E2D7FF','#A68BFF'],t:['#C9E8FF','#6DB5F5']};
+  let defs=`<radialGradient id="gmMoon" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FBF6FF"/><stop offset="1" stop-color="#E9DEFF"/></radialGradient><radialGradient id="gmGlow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="gmSh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5b3fa0" flood-opacity=".22"/></filter>`;
+  let arcs='',labels='';
+  GCYARC.forEach(([k,a0,a1])=>{const[x0,y0]=P(a0+0.22,R),[x1,y1]=P(a1-0.22,R),big=a1-a0>14?1:0;
+    defs+=`<linearGradient id="gmG${k}" gradientUnits="userSpaceOnUse" x1="${f1(x0)}" y1="${f1(y0)}" x2="${f1(x1)}" y2="${f1(y1)}"><stop offset="0" stop-color="${GG[k][0]}"/><stop offset="1" stop-color="${GG[k][1]}"/></linearGradient>`;
+    arcs+=`<path d="M${f1(x0)} ${f1(y0)} A${R} ${R} 0 ${big} 1 ${f1(x1)} ${f1(y1)}" stroke="url(#gmG${k})" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+    const mid=(a0+a1)/2,bottom=Math.sin(ang(mid))>0.05,lr=bottom?141:131,[l0x,l0y]=P(a0,lr),[l1x,l1y]=P(a1,lr);
+    defs+=bottom?`<path id="gmL${k}" d="M${f1(l1x)} ${f1(l1y)} A${lr} ${lr} 0 ${big} 0 ${f1(l0x)} ${f1(l0y)}"/>`:`<path id="gmL${k}" d="M${f1(l0x)} ${f1(l0y)} A${lr} ${lr} 0 ${big} 1 ${f1(l1x)} ${f1(l1y)}"/>`;
+    labels+=`<text font-size="10" font-weight="650" letter-spacing=".2" fill="${GCYS[k][1]}"><textPath href="#gmL${k}" startOffset="50%" text-anchor="middle">${GCY[k][1]}</textPath></text>`});
+  let ticks='';for(let i=0;i<28;i++){const[x,y]=P(i+0.5,96);const k=GCYARC.find(z=>i>=z[1]&&i<z[2])[0];ticks+=`<circle cx="${f1(x)}" cy="${f1(y)}" r="1.4" fill="${GG[k][1]}" opacity=".45"/>`}
   const today=sh.map(x=>({...x,c:cyOf(x.q,TODAY)})).filter(x=>x.c);
   const used={};const dots=today.map(x=>{const c=x.q.cyp;let d;if(c.lv==='fase'&&c.n&&c.len){d=(c.n-1)/c.len*28}else{const a=GCYARC.find(z=>z[0]===x.c);d=(a[1]+a[2])/2}
-    const key=Math.round(d/2);used[key]=(used[key]||0)+1;d+=(used[key]-1)*1.9;const[px,py]=P(d,R);
-    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9.5" fill="${x.p.c2}" stroke="#fff" stroke-width="2.5"/><text x="${px.toFixed(1)}" y="${(py+3.6).toFixed(1)}" text-anchor="middle" font-weight="700" font-size="10" fill="#fff">${esc(x.p.name[0])}</text>`}).join('');
+    const key=Math.round(d/2);used[key]=(used[key]||0)+1;d+=(used[key]-1)*1.25;const[px,py]=P(d,R);
+    defs+=`<linearGradient id="gmA${x.p.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${x.p.c1}"/><stop offset="1" stop-color="${x.p.c2}"/></linearGradient>`;
+    return `<g filter="url(#gmSh)"><circle cx="${f1(px)}" cy="${f1(py)}" r="15" fill="url(#gmA${x.p.id})" stroke="#fff" stroke-width="3"/></g><text x="${f1(px)}" y="${f1(py+4.6)}" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">${esc(x.p.name[0])}</text>`}).join('');
   const tpm=today.filter(x=>x.c==='t').length,men=today.filter(x=>x.c==='m').length;
-  const sum=tpm||men?[String(tpm+men),[tpm?tpm+' na TPM':'',men?men+(men>1?' menstruadas':' menstruada'):''].filter(Boolean).join(' e ')+' hoje']:[today.length?'☾':'–',today.length?'Ninguém em dia difícil hoje':'Sem fases pra hoje'];
+  const sum=tpm?[tpm+' na TPM',men?'e '+men+(men>1?' menstruadas':' menstruada'):'hoje']:men?[men+(men>1?' menstruadas':' menstruada'),'hoje']:today.length?['Tudo calmo','hoje']:['Sem fases','hoje'];
+  const moon=`<circle cx="${cx}" cy="${cy-14}" r="62" fill="url(#gmGlow)"/><circle cx="${cx}" cy="${cy-16}" r="30" fill="url(#gmMoon)" filter="url(#gmSh)"/><circle cx="${cx-9}" cy="${cy-24}" r="5" fill="#E7DCFA" opacity=".7"/><circle cx="${cx+10}" cy="${cy-9}" r="3.5" fill="#E7DCFA" opacity=".6"/><circle cx="${cx+7}" cy="${cy-28}" r="2.2" fill="#E7DCFA" opacity=".6"/>`;
+  const svg=`<svg class="gmsv" viewBox="-6 -6 312 312" role="img" aria-label="Fases do ciclo das amigas: ${esc(sum.join(' '))}"><defs>${defs}</defs>${ticks}${arcs}${labels}${moon}<text x="${cx}" y="${cy+42}" text-anchor="middle" font-family="'Instrument Serif',Georgia,serif" font-style="italic" font-size="24" fill="#2b2246">${sum[0]}</text><text x="${cx}" y="${cy+60}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7a7194">${sum[1]}</text>${dots}</svg>`;
   const groups={};today.forEach(x=>{(groups[x.c]=groups[x.c]||[]).push(x)});
   const nn=x=>x.p.id===pid?'Você':x.p.name,nm=a=>{a=a.slice().sort((x,y)=>(y.p.id===pid)-(x.p.id===pid));return a.length>1?a.slice(0,-1).map(nn).join(', ')+' e '+nn(a[a.length-1]):nn(a[0])};
   const order={t:0,m:1,l:2,c:3,f:4};
@@ -2821,7 +2833,7 @@ function groupMoonHTML(){
   const nx=[];sh.forEach(x=>{if(x.p.id===pid)return;for(let i=1;i<=7;i++){const k=addD(TODAY,i);if(cyOf(x.q,k)==='t'&&cyOf(x.q,addD(k,-1))!=='t'){nx.push(x);break}}});
   if(nx.length)notes.push(['🔮',`<b>${esc(nm(nx))}</b> ${nx.length>1?'entram':'entra'} na TPM nos próximos dias. Combinem uma noite de conforto com um doce sem açúcar.`]);
   return `<div class="gmo"><div class="gmtop"><b class="gmh">Lua do grupo</b><span class="gms">${sh.length} de ${ppl.length} compartilham</span></div>
-  <div class="gmhero"><svg class="gmsv" viewBox="0 0 120 120" role="img" aria-label="Fases do ciclo das amigas"><circle cx="60" cy="60" r="${R}" fill="none" stroke="#F1F0EA" stroke-width="7"/>${arcs}${dots}</svg><div><div class="gmn">${sum[0]}</div><div class="gmnl">${sum[1]}</div></div></div>
+  <div class="gmhero">${svg}</div>
   ${rows?`<ul class="gml">${rows}</ul>`:''}
   ${notes.map(([i,t])=>`<p class="gmno"><span>${i}</span><span>${t}</span></p>`).join('')}
   ${meOff?shareBtn('Mostrar meu ciclo também'):''}</div>`;
