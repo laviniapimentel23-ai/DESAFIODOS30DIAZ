@@ -927,6 +927,8 @@ button.npb{border:0!important;background:#173126!important;color:#fff!important;
 
 .fsr{display:flex;align-items:center;gap:8px;background:#f7f4f2;border:1px solid #ebe5e0;border-radius:16px;padding:4px 12px;margin:8px 0 4px}.fsr input{border:0!important;background:transparent!important;padding:10px 0!important;box-shadow:none!important;flex:1;font-size:15px;min-width:0}
 .msc span{flex:1;min-width:0}.msc.pos{width:auto;font-size:inherit;text-align:left}.mbig.pos,.mdots div.pos{width:auto;font-size:inherit;text-align:inherit}.fsr input:focus{outline:none!important;border:0!important;box-shadow:none!important}.fsr:focus-within{border-color:#a9dc66}.frl{grid-template-columns:minmax(0,1fr)}.fres{width:100%;box-sizing:border-box}.fres .grow{min-width:0}
+.fvar{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.fvar button{padding:3px 10px!important;border-radius:99px!important;font-size:12px;background:#fff!important;border:1px solid #d6efb4!important;color:#4a5a3a!important;font-weight:600}.fvar button.on{background:#2f6a10!important;border-color:#2f6a10!important;color:#fff!important}
+.fpat{display:flex;gap:8px;background:#fff4e8;border:1px solid #ffd9b8;border-radius:16px;padding:10px 12px;margin-top:10px;font-size:13px;line-height:1.4;color:#5a3a1a}
 .fsub{font-size:12px;font-weight:700;color:#8a8fa0;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 .mf .chips.fchip button{font-size:13px}
 .fcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fcg button{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 12px!important;border-radius:16px!important;background:#fbfaf8!important;border:1px solid #ebe5e0!important;color:#2a2622!important;font-size:13px;font-weight:600;line-height:1.2}.fcg button span{font-size:20px}
@@ -1567,7 +1569,9 @@ function sugarHTML(r,allow,sw){
 }
 /* refeições */
 const MTAG=[['veg','🥦','Verduras e legumes'],['fru','🍎','Fruta'],['pro','🍗','Proteína'],['gra','🍚','Arroz, feijão, integrais'],['ult','🍟','Ultraprocessado'],['doc','🍬','Doce'],['beb','🥤','Bebida adoçada'],['sal','🧂','Muito salgado']];
-const MFEEL=[['bem','😌','Bem'],['inc','🎈','Inchada'],['son','😴','Sonolenta'],['fom','😋','Com fome']];
+const MFEEL=[['sat','😌','Satisfeita'],['ene','⚡','Com energia'],['son','😴','Sonolenta'],['inc','🎈','Inchada'],['est','😣','Estufada ou com gases'],['azi','🔥','Azia'],['sed','💧','Com sede'],['vdc','🍬','Com vontade de doce'],['fom','😋','Ainda com fome']];
+const MFEEL_ALL=MFEEL.concat([['bem','😌','Bem']]);
+const feelsOf=x=>(x.fs&&x.fs.length?x.fs:(x.f&&typeof x.f==='string'?[x.f]:[])).map(k=>MFEEL_ALL.find(a=>a[0]===k)).filter(Boolean);
 const MPT={veg:1,fru:1,pro:1,gra:1,ult:-1,doc:-1,beb:-1,sal:-1};
 const mScore=tg=>(tg||[]).reduce((a,t)=>a+(MPT[t]||0),0);
 const mLab=n=>n>=3?['🌟','Prato campeão']:n===2?['😋','Boa escolha']:n===1?['🙂','Tá ok']:n===0?['😐','Neutro']:['🫠','Vamos equilibrar'];
@@ -1575,6 +1579,9 @@ const dayMeal=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+eScore(x),0);
 const sgn=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
 const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
 const phMine=()=>PH.filter(x=>x.p===pid);
+function feelPattern(){const cnt={},nm={};for(let i=0;i<14;i++){const k=addD(cur,-i);((body.mel||{})[k]||[]).forEach(x=>{const fs=feelsOf(x).map(z=>z[0]);if(!fs.some(f=>f==='inc'||f==='est'))return;new Set((x.it||[]).map(o=>o.i)).forEach(id=>{cnt[id]=(cnt[id]||0)+1;nm[id]=((x.it||[]).find(o=>o.i===id)||{}).n})})}
+  const top=Object.keys(cnt).filter(id=>cnt[id]>=3).sort((a,b)=>cnt[b]-cnt[a]).slice(0,2);if(!top.length)return '';
+  return `<div class="fpat">🔎 <span>${top.map(id=>`Você marcou <b>inchada ou estufada</b> ${cnt[id]} vezes depois de <b>${esc(nm[id]||'um alimento')}</b>`).join('. ')} nos últimos 14 dias. Pode ser um gatilho, ou só coincidência: observe.</span></div>`}
 function mealHTML(){
   const l=(body.mel||{})[cur]||[],dsc=dayMeal(cur),wsc=[0,1,2,3,4,5,6].reduce((a,i)=>a+dayMeal(addD(cur,-i)),0),slots=new Set(l.map(x=>x.t)),vg=l.filter(x=>(x.tg||[]).some(t=>t==='veg'||t==='fru')).length,ul=l.filter(x=>(x.tg||[]).some(t=>['ult','doc','beb','sal'].includes(t))).length;
   const lb=mLab(l.length?Math.round(dsc/l.length):0);
@@ -1582,11 +1589,11 @@ function mealHTML(){
   <div class="msum"><div class="mbig ${dsc>0?'pos':dsc<0?'neg':''}"><b>${sgn(dsc)}</b><span>pontos de refeição hoje</span></div><div class="mwk"><b>${sgn(wsc)}</b><span>últimos 7 dias</span></div></div>
   <div class="mdots">${MEALS.map(m=>{const es=l.filter(x=>x.t===m[0]),sc=es.reduce((a,x)=>a+eScore(x),0);return `<div class="${es.length?'on '+(sc>0?'pos':sc<0?'neg':''):''}"><span>${m[1]}</span>${es.length?`<i>${sgn(sc)}</i>`:''}</div>`}).join('')}</div>
   <div class="mst"><div><b>${vg}</b><span>refeições com verdura ou fruta</span></div><div><b>${ul}</b><span>com ultraprocessado ou doce</span></div></div>
-  ${l.some(x=>x.na!=null)?`<div class="fsod" style="margin-top:10px"><div class="row sp"><span>Sódio das refeições <b>≈ ${nf(melNa(cur))} mg</b></span><span class="mini">limite: 2.000</span></div><div class="smt"><div class="smf" style="width:${Math.max(3,Math.min(100,melNa(cur)/20))}%;${melNa(cur)>2000?'background:#ef8d8d':''}"></div></div></div>`:''}<p class="mini" style="margin:8px 0 0">${!l.length?'Busque o que você comeu. Cada refeição ganha +1 por grupo (verdura, fruta, proteína, grão ou raiz) e +1 se tiver bastante fibra; perde por açúcar adicionado, ultraprocessado, fritura e sódio alto.':`${lb[0]} ${lb[1]}. Só observe, sem culpa: o que muda o jogo é o padrão da semana.`}</p>${srcHTML(['T'])}</div>`;
+  ${l.some(x=>x.na!=null)?`<div class="fsod" style="margin-top:10px"><div class="row sp"><span>Sódio das refeições <b>≈ ${nf(melNa(cur))} mg</b></span><span class="mini">limite: 2.000</span></div><div class="smt"><div class="smf" style="width:${Math.max(3,Math.min(100,melNa(cur)/20))}%;${melNa(cur)>2000?'background:#ef8d8d':''}"></div></div></div>`:''}${feelPattern()}<p class="mini" style="margin:8px 0 0">${!l.length?'Busque o que você comeu. Cada refeição ganha +1 por grupo (verdura, fruta, proteína, grão ou raiz) e +1 se tiver bastante fibra; perde por açúcar adicionado, ultraprocessado, fritura e sódio alto.':`${lb[0]} ${lb[1]}. Só observe, sem culpa: o que muda o jogo é o padrão da semana.`}</p>${srcHTML(['T'])}</div>`;
   const cards=MEALS.map(m=>{
     const es=l.map((x,i)=>({x,i})).filter(e=>e.x.t===m[0]),ph=phMine().filter(p=>p.d===cur&&p.s===m[0]);
     const ed=melE&&melE.t===m[0]?mealForm(m):'';
-    const rows=es.map(({x,i})=>{const q=MQ.find(a=>a[0]===x.q)||MQ[1],f=MFEEL.find(a=>a[0]===x.f);return `<div class="mrow"><span class="msp ${eScore(x)>0?'pos':eScore(x)<0?'neg':''}">${sgn(eScore(x))}</span><div class="grow"><div class="mtg">${x.it&&x.it.length?x.it.map(it=>`<i>${it.q>1?it.q+'× ':''}${esc(it.n||'')}</i>`).join(''):(x.tg||[]).map(t=>{const z=MTAG.find(a=>a[0]===t);return z?`<i>${z[1]} ${z[2]}</i>`:''}).join('')}</div><div class="mini">${x.h?x.h+' · ':''}${x.na!=null?'≈ '+nf(x.na)+' mg de sódio · ':''}${q[1]} ${q[2]}${f?' · '+f[1]+' '+f[2]:''}${x.x?' · '+esc(x.x):''}</div></div><button data-act="melopen" data-v="${m[0]}" data-d="${i}" aria-label="Editar">✎</button><button data-act="meldel" data-v="${i}" aria-label="Remover">✕</button></div>`}).join('');
+    const rows=es.map(({x,i})=>{const q=MQ.find(a=>a[0]===x.q)||MQ[1],f=feelsOf(x);return `<div class="mrow"><span class="msp ${eScore(x)>0?'pos':eScore(x)<0?'neg':''}">${sgn(eScore(x))}</span><div class="grow"><div class="mtg">${x.it&&x.it.length?x.it.map(it=>`<i>${it.q>1?it.q+'× ':''}${esc(it.n||'')}</i>`).join(''):(x.tg||[]).map(t=>{const z=MTAG.find(a=>a[0]===t);return z?`<i>${z[1]} ${z[2]}</i>`:''}).join('')}</div><div class="mini">${x.h?x.h+' · ':''}${x.na!=null?'≈ '+nf(x.na)+' mg de sódio · ':''}${q[1]} ${q[2]}${f.length?' · '+f.map(z=>z[1]+' '+z[2]).join(', '):''}${x.x?' · '+esc(x.x):''}</div></div><button data-act="melopen" data-v="${m[0]}" data-d="${i}" aria-label="Editar">✎</button><button data-act="meldel" data-v="${i}" aria-label="Remover">✕</button></div>`}).join('');
     const th=ph.length?`<div class="mph">${ph.map(p=>`<img src="${p.u}" alt="" data-act="phview" data-v="${p.id}">`).join('')}</div>`:'';
     return `<div class="card wcard wml mc ${es.length||ph.length?'has':''}"><div class="row sp"><div class="row" style="gap:10px"><span class="mem">${m[1]}</span><b>${m[2]}</b></div><div class="row" style="gap:6px"><label class="mb lbi" aria-label="Foto">📷<input type="file" accept="image/*" class="pin" data-k="meal" data-s="${m[0]}" data-g="ref"></label>${ed?'':`<button class="mb pl" data-act="melopen" data-v="${m[0]}" data-d="-1">＋ Add</button>`}</div></div>${rows}${th}${ed}</div>`}).join('');
   return summ+cards+(phErr?`<p class="mini" style="color:#c0505f">${phErr}</p>`:'');
@@ -1602,7 +1609,9 @@ function mealFormOld(m){
 /* ===== base de alimentos (TACO, NEPA/UNICAMP) ===== */
 const FCAT=[['cafe','🥖','Cuscuz, pães e café'],['raiz','🍠','Macaxeira e raízes'],['feij','🍛','Arroz, feijão e grãos'],['carn','🍗','Carnes, frango e peixe'],['ovol','🥚','Ovos, leite e queijos'],['frut','🥭','Frutas'],['verd','🥬','Verduras e legumes'],['bebi','🥤','Bebidas'],['prat','🍲','Pratos prontos'],['lanc','🥨','Lanches e industrializados'],['doce','🍬','Doces'],['gord','🧈','Manteiga, óleos e molhos'],['meus','⭐','Adicionados pelo grupo']];
 const FDEF=['t533','t53','t488','t471','t129','t551','t3','t561','t182','t461','t410','t186'];
-const SALC=[['p','🤏','Pouco sal',120],['n','🧂','Sal normal',300],['b','🧂','Bem salgado',550]];
+const SALC=[['z','🚫','Não',0],['p','🤏','Pouco',120],['n','🧂','Normal',300],['b','🧂','Bastante',550]];
+const FVAR=[[[488,'cozido'],[490,'frito'],[489,'mexido'],[484,'omelete']],[[91,'cozida'],[93,'frita'],[94,'sauté']],[[129,'cozida'],[132,'frita']],[[301,'assado'],[303,'frito']],[[318,'assada'],[320,'frita']],[[410,'grelhado'],[408,'cozido'],[406,'assado'],[401,'à milanesa']],[[398,'cozida'],[396,'assada']],[[423,'grelhada'],[422,'frita']],[[420,'grelhada'],[419,'frita']],[[417,'grelhado'],[416,'frito']],[[429,'grelhada'],[428,'frita']],[[440,'assado'],[442,'frito']]].map(g=>g.map(([i,l])=>['t'+i,l]));
+const fVarOf=id=>FVAR.find(g=>g.some(v=>v[0]===id));
 const FXNA=[['p','Pouco sal',60],['m','Sal médio',350],['a','Muito sal',800]];
 let FOODS=null,FMAP={},FX={},fQ='',fC='',fNew=null;
 const fnorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -1613,8 +1622,8 @@ function fxListen(){try{(body.fx||[]).forEach(fxPut)}catch(e){}if(!RDB||fxListen
 const fGet=id=>FMAP[id]||FX[id]||null;
 function fLv(f){if(f.fl.includes('h'))return['hs','sal de casa'];const p=f.po[0],mg=f.na*p[1]/100;return mg>=400?['wa','muito sal']:mg>=150?['me','sal médio']:['ok','pouco sal']}
 function mealCalc(d){
-  let na=0,fi=0,pr=0,hs=0,s=0,u=0,fr=!!d.fr;const gs=new Set(),why=[];
-  (d.it||[]).forEach(it=>{const f=fGet(it.i);if(!f||!it.q)return;const p=f.po[it.u]||f.po[0],g=p[1]*it.q;na+=f.na*g/100;fi+=f.fi*g/100;pr+=f.pr*g/100;if(f.g)gs.add(f.g);if(f.fl.includes('s'))s=1;if(f.fl.includes('u'))u=1;if(f.fl.includes('f'))fr=true;if(f.fl.includes('h'))hs+=g});
+  let na=0,fi=0,pr=0,hs=0,s=0,u=0,kc=0,fr=!!d.fr;const hn=[];const gs=new Set(),why=[];
+  (d.it||[]).forEach(it=>{const f=fGet(it.i);if(!f||!it.q)return;const p=f.po[it.u]||f.po[0],g=p[1]*it.q;na+=f.na*g/100;fi+=f.fi*g/100;pr+=f.pr*g/100;kc+=(f.kc||0)*g/100;if(f.g)gs.add(f.g);if(f.fl.includes('s'))s=1;if(f.fl.includes('u'))u=1;if(f.fl.includes('f'))fr=true;if(f.fl.includes('h')){hs+=g;hn.push(f.n.replace(/\s*\(.*\)$/,'').toLowerCase())}});
   const sl=SALC.find(x=>x[0]===(d.sl||'n'))||SALC[1],add=hs*sl[3]/100;na+=add;
   let sc=0;const GN={veg:'verdura ou legume',fru:'fruta',pro:'proteína',gra:'grão ou raiz'};
   ['veg','fru','pro','gra'].forEach(k=>{if(gs.has(k)){sc++;why.push('+1 '+GN[k])}});
@@ -1624,7 +1633,7 @@ function mealCalc(d){
   if(fr){sc--;why.push('−1 fritura')}
   if(na>1500){sc-=2;why.push('−2 muito sódio')}else if(na>800){sc--;why.push('−1 sódio alto')}
   const tg=[...gs];if(u)tg.push('ult');if(s)tg.push('doc');if(na>800)tg.push('sal');
-  return{na:Math.round(na),fi:Math.round(fi*10)/10,pr:Math.round(pr),sc,why,tg,hs:hs>0,add:Math.round(add)};
+  return{na:Math.round(na),fi:Math.round(fi*10)/10,pr:Math.round(pr),sc,why,tg,hs:hs>0,hn,add:Math.round(add),q:kc<350?'l':kc<=750?'n':'p'};
 }
 const eScore=x=>x&&x.sc!=null?x.sc:mScore(x&&x.tg);
 const melNa=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+(x.na||0),0);
@@ -1642,7 +1651,7 @@ function fRes(){const el=document.getElementById('fres');if(el)el.innerHTML=fLis
 function fItemsHTML(d){
   if(!d.it.length)return '';
   return `<div class="fits">${d.it.map((it,j)=>{const f=fGet(it.i);if(!f)return `<div class="fit"><div class="grow"><b>${esc(it.n||'Alimento')}</b></div><button class="fx" data-act="fq" data-v="${j}" data-d="-99" aria-label="Remover">✕</button></div>`;const p=f.po[it.u]||f.po[0],g=p[1]*it.q,mg=Math.round(f.na*g/100);
-    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':'≈ '+nf(mg)+' mg de sódio'}</small></div></div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
+    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':'≈ '+nf(mg)+' mg de sódio'}</small></div>${(()=>{const g=fVarOf(it.i);return g?`<div class="fvar">${g.filter(v=>fGet(v[0])).map(v=>`<button data-act="fvar" data-v="${j}" data-i="${v[0]}" class="${v[0]===it.i?'on':''}">${v[1]}</button>`).join('')}</div>`:''})()}</div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
 }
 function fNewHTML(){
   const x=fNew;return `<div class="fnf"><b>Novo alimento para o grupo</b><p class="mini" style="margin:2px 0 8px">Fica salvo e aparece na busca de todas.</p>
@@ -1664,13 +1673,15 @@ function mealFormNew(m){
   foodLoad();const d=melD,has=d.it.length,c=has?mealCalc(d):null,sc=has?c.sc:mScore(d.tg),lb=mLab(sc),old=melE&&melE.i>=0?(((body.mel||{})[cur]||[])[melE.i]||{}):{},day=melNa(cur)-(old.na||0)+(has?c.na:0)+sodMg(rec(cur)),pct=Math.min(100,day/20);
   const box=`<div class="msc ${sc>0?'pos':sc<0?'neg':''}"><b>${has||d.tg.length?sgn(sc):'0'}</b><span>${has||d.tg.length?lb[0]+' '+lb[1]:'Busque o que tinha no prato'}${has&&c.why.length?`<small class="fwhy">${c.why.join(' · ')}</small>`:''}</span></div>`;
   const sod=has?`<div class="fsod"><div class="row sp"><span>Sódio desta refeição <b>≈ ${nf(c.na)} mg</b></span><span class="mini">dia: ${nf(day)} de 2.000</span></div><div class="smt"><div class="smf" style="width:${Math.max(3,pct)}%;${day>2000?'background:#ef8d8d':''}"></div></div>${c.hs?`<small class="mini">Inclui ≈ ${nf(c.add)} mg do sal de cozinha (estimativa).</small>`:''}</div>`:'';
-  const prep=`<span class="lab">Como foi preparado?</span><div class="chips">${SALC.map(q=>`<button data-act="fsl" data-v="${q[0]}" class="${(d.sl||'n')===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}<button data-act="ffr" class="${d.fr?'on':''}">🍳 Teve fritura</button></div>`;
+  const hl=has&&c.hn.length?[...new Set(c.hn)]:[],hj=hl.length>1?hl.slice(0,-1).join(', ')+' e '+hl[hl.length-1]:hl[0]||'';
+  const prep=hl.length?`<span class="lab">Você colocou sal na comida?</span><p class="mini" style="margin:-4px 0 8px">Em: ${esc(hj)}</p><div class="chips">${SALC.map(q=>`<button data-act="fsl" data-v="${q[0]}" class="${(d.sl||'n')===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>`:'';
+  const qa=has&&!d.qm?c.q:d.q;
   const legacy=!has?`<details class="fold" ${d.tg.length?'open':''}><summary>Sem tempo? Marcar só os grupos</summary><div class="chips mt">${MTAG.map(t=>{const p=MPT[t[0]];return `<button data-act="meltag" data-v="${t[0]}" class="${d.tg.includes(t[0])?'on':''} ${p>0?'gp':'gn'}">${t[1]} ${t[2]} <small>${sgn(p)}</small></button>`}).join('')}</div></details>`:'';
   return `<div class="mf">${box}${sod}<span class="lab">O que tinha no prato?</span>${fItemsHTML(d)}
   ${fNew?fNewHTML():`<div class="fsr"><span aria-hidden="true">🔎</span><input id="fsrch" value="${esc(fQ)}" autocomplete="off" placeholder="Buscar: cuscuz, macaxeira, pão…"></div><div id="fres">${fListHTML()}</div>`}
   ${has?prep:legacy}
-  <span class="lab">Como foi?</span><div class="chips">${MQ.map(q=>`<button data-act="melq" data-v="${q[0]}" class="${d.q===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
-  <span class="lab">Como se sentiu depois?</span><div class="chips">${MFEEL.map(q=>`<button data-act="melf" data-v="${q[0]}" class="${d.f===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
+  <span class="lab">Como foi?</span>${has&&!d.qm?'<p class="mini" style="margin:-4px 0 8px">Calculado pelo prato. Toque para mudar.</p>':''}<div class="chips">${MQ.map(q=>`<button data-act="melq" data-v="${q[0]}" class="${qa===q[0]?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
+  <span class="lab">Como se sentiu depois?</span><p class="mini" style="margin:-4px 0 8px">Pode marcar mais de uma.</p><div class="chips">${MFEEL.map(q=>`<button data-act="melf" data-v="${q[0]}" class="${d.fs.includes(q[0])?'on':''}">${q[1]} ${q[2]}</button>`).join('')}</div>
   <div class="mhx"><label>Hora <input type="time" id="melh" value="${d.h}"></label><input id="melx" maxlength="80" value="${esc(d.x)}" placeholder="Anotação (opcional)"></div>
   <label class="photobtn pfm lbi">📷 Adicionar foto da refeição<input type="file" accept="image/*" class="pin" data-k="meal" data-s="${m[0]}" data-g="ref"></label><p class="mini" style="margin:8px 0 0">Valores da tabela TACO (Unicamp) por porção caseira aproximada.</p><div class="two" style="margin-top:12px"><button data-act="melcancel">Cancelar</button><button class="main" data-act="melsave" style="margin:0">Salvar</button></div></div>`;
 }
@@ -1680,7 +1691,7 @@ function foodAct(act,v,a){
   if(act==='fpor'&&melD){const it=melD.it[+v],f=it&&fGet(it.i);if(f){it.u=(it.u+1)%f.po.length}render();return true}
   if(act==='fcat'){fC=v||'';fQ='';render();return true}
   if(act==='fsl'&&melD){melD.sl=v;render();return true}
-  if(act==='ffr'&&melD){melD.fr=!melD.fr;render();return true}
+  if(act==='fvar'&&melD){const it=melD.it[+v],f=fGet(a.dataset.i);if(it&&f){const ex=melD.it.findIndex((o,k)=>k!==+v&&o.i===f.id);if(ex>=0){melD.it[ex].q+=it.q;melD.it.splice(+v,1)}else{it.i=f.id;it.n=f.n;it.u=0}}render();return true}
   if(act==='fnew'){fNew={n:fQ.trim(),pl:'1 porção',c:fC&&fC!=='meus'?fC:'lanc',sl:'p',s:0,u:0,f:0};render();return true}
   if(act==='fnc'&&fNew){fNew.c=v;render();return true}
   if(act==='fns'&&fNew){fNew.sl=v;render();return true}
@@ -2754,12 +2765,12 @@ document.addEventListener('click',e=>{
   if(act==='teadone'){const o=bd('tea'),l=o[cur]||[],i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);o[cur]=l;queueBody();render();return}
   if(act==='salt2'){salT=v;render();return}
   if(foodAct(act,v,a))return;
-  if(act==='melopen'){const d=+a.dataset.d,l=(body.mel||{})[cur]||[],x=d>=0?l[d]:null;melE={t:v,i:d};melD={tg:(x&&x.tg||[]).slice(),q:x?x.q:'n',f:x?x.f||'':'',h:x?x.h||nowT():nowT(),x:x?x.x||'':'',it:(x&&x.it||[]).map(o=>Object.assign({},o)),sl:x&&x.sl||'n',fr:!!(x&&x.fr)};fQ='';fC='';fNew=null;foodLoad();render();return}
+  if(act==='melopen'){const d=+a.dataset.d,l=(body.mel||{})[cur]||[],x=d>=0?l[d]:null;melE={t:v,i:d};melD={tg:(x&&x.tg||[]).slice(),q:x?x.q:'n',f:x?x.f||'':'',h:x?x.h||nowT():nowT(),x:x?x.x||'':'',it:(x&&x.it||[]).map(o=>Object.assign({},o)),sl:x&&x.sl||'n',fr:!!(x&&x.fr),fs:x?feelsOf(x).map(z=>z[0]):[],qm:x?(x.qm!=null?!!x.qm:true):false};fQ='';fC='';fNew=null;foodLoad();render();return}
   if(act==='meltag'&&melD){const i=melD.tg.indexOf(v);if(i>=0)melD.tg.splice(i,1);else melD.tg.push(v);render();return}
-  if(act==='melq'&&melD){melD.q=v;render();return}
-  if(act==='melf'&&melD){melD.f=melD.f===v?'':v;render();return}
+  if(act==='melq'&&melD){melD.q=v;melD.qm=true;render();return}
+  if(act==='melf'&&melD){const i=melD.fs.indexOf(v);if(i>=0)melD.fs.splice(i,1);else melD.fs.push(v);render();return}
   if(act==='melcancel'){melE=null;melD=null;fNew=null;fQ='';fC='';render();return}
-  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.f,h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();comMeal(cur,e);render();return}
+  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.fs[0]||'',fs:melD.fs.slice(),h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg,q:melD.qm?melD.q:c.q,qm:!!melD.qm})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();comMeal(cur,e);render();return}
   if(act==='phtag'){phTag=v;render();return}
   if(act==='phadd'){phCtx={s:a.dataset.s||'',g:a.dataset.g||'dia'};phErr='';const x=document.getElementById('phy');if(x){x.value='';x.click()}return}
   if(act==='phdel'){phDel(v);render();return}
