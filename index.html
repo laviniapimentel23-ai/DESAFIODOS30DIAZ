@@ -979,6 +979,13 @@ button.npb{border:0!important;background:#173126!important;color:#fff!important;
 .tw .twq.r-sl{background:linear-gradient(155deg,#3A3F9A,#6D5BD0 50%,#1E2A5A)}
 .tw .twq.t-streak{background:linear-gradient(155deg,#FFB347,#FF6B6B 50%,#C850C0);--twg:#FFE29A}
 .tw .twq.r-sl .cbi,.tw .twq.t-streak .cbi{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28)}
+
+.sml{display:grid;gap:6px;margin-top:10px}.sml div{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600}.sml b{color:#7a7f8c;font-weight:600}
+.sgs{margin-bottom:10px}.sgs button{padding:7px 12px!important;font-size:12.5px}
+.sgx{border-radius:18px;padding:12px 14px;margin-top:8px}.sgx.sgn{background:linear-gradient(155deg,#F3FBE6,#EAF6FF)}.sgx.sgd{background:linear-gradient(155deg,#FFE3EE,#F3E9FF)}
+.sgt{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.sgt b{font-size:14.5px}.sgt span{font-size:12.5px;font-weight:700;color:#2f6a10;white-space:nowrap}
+.sgx p{margin:3px 0 9px;font-size:12.5px;color:#5a6075}.sgx button{border-radius:99px!important;padding:7px 12px!important;background:#11121a!important;color:#fff!important;font-size:12.5px;font-weight:600;border:0!important}
+.sgtips{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:10px}.sgtips li{display:flex;gap:10px;align-items:flex-start}.sgtips li>span{font-size:20px;line-height:1.2}.sgtips b{display:block;font-size:13.5px}.sgtips small{display:block;font-size:12.5px;color:#7a7f8c}
 .fsub{font-size:12px;font-weight:700;color:#8a8fa0;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 .mf .chips.fchip button{font-size:13px}
 .fcg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fcg button{display:flex;align-items:center;gap:8px;text-align:left;padding:10px 12px!important;border-radius:16px!important;background:#fbfaf8!important;border:1px solid #ebe5e0!important;color:#2a2622!important;font-size:13px;font-weight:600;line-height:1.2}.fcg button span{font-size:20px}
@@ -1591,17 +1598,17 @@ function saltHTML(r){
   const mi=sodMg(r),mn=melNa(cur),mg=mi+mn,pct=Math.min(1,mg/2000);
   let str=0;for(let i=0;i<30;i++){const k=addD(cur,-i);if(diff(k,mine.start)<0)break;const x=rec(k);if(x.salt===true)str++;else if(i===0&&x.salt===undefined)continue;else break}
   const dots=Array.from({length:7},(_,i)=>{const k=addD(cur,i-6),x=rec(k);return `<div class="sd ${x.salt===true?'ok':x.salt===false?'no':''} ${k===cur?'now':''}"><i>${x.salt===true?'✓':x.salt===false?'✕':''}</i><span>${dowL(k)}</span></div>`}).join('');
-  const hint=mi>0&&r.salt!==false?`<div class="shint">Você marcou itens ultraprocessados hoje. Quer registrar como escorregada? <button data-act="salt" data-v="0">Marcar</button></div>`:'';
+  const hint=((body.mel||{})[cur]||[]).some(x=>(x.tg||[]).includes('ult'))&&r.salt!==false?`<div class="shint">Você marcou itens ultraprocessados hoje. Quer registrar como escorregada? <button data-act="salt" data-v="0">Marcar</button></div>`:'';
   return `<div class="card wcard wsl"><div class="row sp"><h2>Sal e ultraprocessados</h2>${str>0?`<span class="chip lime">🔥 ${str} ${str>1?'dias seguidos':'dia'}</span>`:''}</div>
   <p class="mini" style="margin:2px 0 12px">Hoje você ficou sem adicionar sal e sem ultraprocessados?</p>
   <div class="sbig"><button data-act="salt" data-v="1" class="${r.salt===true?'on':''}"><span>✅</span>Sem sal<br><small>deu certo</small></button><button data-act="salt" data-v="0" class="bad ${r.salt===false?'on':''}"><span>😬</span>Escorreguei<br><small>tudo bem, amanhã tem mais</small></button></div>
   <div class="sdr">${dots}</div></div>
-  <div class="card wcard wsl"><div class="row sp"><h2>Medidor de sódio</h2><span class="chip">${mg?'≈ '+nf(mg)+' mg':'0 mg'}</span></div>
+  <div class="card wcard wsl"><div class="row sp"><h2>Sódio de hoje</h2><span class="chip">${mg?'≈ '+nf(mg)+' mg':'0 mg'}</span></div>
   <div class="smt"><div class="smf" style="width:${Math.max(mg?3:0,pct*100)}%"></div><i class="smk" style="left:100%"></i></div>
   <div class="smm"><span>0</span><span>limite da OMS: 2.000 mg/dia</span></div>
-  ${mn?`<p class="mini" style="margin:8px 0 0">Refeições registradas: ≈ ${nf(mn)} mg · itens marcados abaixo: ${nf(mi)} mg</p>`:''}<p class="mini" style="margin:8px 0 0">${mn?(mg>=2000?'Passou do limite de hoje. Amanhã, prefira comida de casa com menos sal.':`Hoje você está em cerca de ${Math.round(mg/20)}% do limite.`):mg===0?'Marque abaixo os itens salgados que você comer. É só uma estimativa dos itens que mais pesam.':mg>=2000?'Só esses itens já passam do limite diário. O sódio dos outros alimentos entra além disso.':`Só esses itens já são cerca de ${Math.round(mg/20)}% do limite diário. O sódio dos outros alimentos entra além disso.`}</p>${hint}</div>
-  <div class="card wcard wsl"><h2>O que você comeu hoje?</h2><p class="mini" style="margin:0 0 10px">Use para o que não entrou nas refeições. Toque no + a cada porção. Valores aproximados de produtos comuns; confira o rótulo do seu.</p>${itemGrid('sodL',SODI,r.sodL||{})}</div>
-  <div class="card wcard wsl"><h2>Trocas fáceis</h2><ul class="tips"><li>🍋 Limão, alho, cebola, ervas e pimenta dão sabor sem sal.</li><li>🏷️ No rótulo, olhe o sódio em mg por porção, e não só o sal.</li><li>🥣 Prontos e instantâneos concentram sódio, até os que não parecem salgados.</li><li>🥗 Cozinhar em casa deixa você no controle do sal.</li></ul>${srcHTML(['W'])}</div>`;
+  ${(()=>{const l=(body.mel||{})[cur]||[];return l.some(x=>x.na!=null)?`<div class="sml">${MEALS.map(mm=>{const t=l.filter(x=>x.t===mm[0]&&x.na!=null).reduce((a,x)=>a+x.na,0);return t?`<div><span>${mm[1]} ${mm[2]}</span><b>${nf(t)} mg</b></div>`:''}).join('')}</div>`:''})()}<p class="mini" style="margin:8px 0 0">${mn?(mg>=2000?'Passou do limite de hoje. Amanhã, prefira comida de casa com menos sal.':`Sobram cerca de ${nf(2000-mg)} mg para o resto do dia. Conta o que você registrou nas refeições.`):mg===0?'O sódio aparece aqui quando você registra as refeições do dia.':mg>=2000?'Só esses itens já passam do limite diário. O sódio dos outros alimentos entra além disso.':`Só esses itens já são cerca de ${Math.round(mg/20)}% do limite diário. O sódio dos outros alimentos entra além disso.`}</p>${hint}</div>
+  ${sodIdeasHTML(cur,mn)}
+  <div class="card wcard wsl"><h2>Trocas fáceis</h2><ul class="tips"><li>🍋 Limão, alho, cebola, ervas e pimenta dão sabor sem sal.</li><li>🏷️ No rótulo, olhe o sódio em mg por porção, e não só o sal.</li><li>🥣 Prontos e instantâneos concentram sódio, até os que não parecem salgados.</li><li>🥗 Cozinhar em casa deixa você no controle do sal.</li></ul>${srcHTML(['W','G'])}</div>`;
 }
 function sugarHTML(r,allow,sw){
   const o=sugMap(r),g=sugG(r),pct=allow?Math.min(1,sw/allow):(sw?1:0),C=2*Math.PI*52,over=sw>allow;
@@ -1613,8 +1620,8 @@ function sugarHTML(r,allow,sw){
   const ti=Math.max(0,Math.min(N-1,diff(cur,mine.start)));
   return `<div class="card wcard wsg"><div class="row sp"><h2>Açúcar de hoje</h2><span class="chip ${over?'bad':''}">limite: ${allow}</span></div>
   <div class="sgr"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="#fff6f9" stroke="#ffe3ec" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="${over?'#ef8d8d':'#f2a0bf'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 65 65)"/></svg><div class="sgc"><b>${sw}</b><span>de ${allow} porções</span></div></div>
-  <p class="mini" style="text-align:center;margin:0">${sw===0?'Nenhum doce até agora. 💗':over?`Passou ${sw-allow} do limite de hoje. Sem drama, é o desmame acontecendo.`:sw===allow?'No limite de hoje. Boa!':`Ainda ${allow-sw===1?'cabe 1 porção':'cabem '+(allow-sw)+' porções'} hoje.`}${g?` · ≈ ${g} g de açúcar`:''}</p></div>
-  <div class="card wcard wsg"><h2>O que você comeu?</h2><p class="mini" style="margin:0 0 10px">Cada toque no + soma 1 porção. Os gramas são aproximados.</p>${itemGrid('sugL',SUGI,o)}</div>
+  <p class="mini" style="text-align:center;margin:0">${sw===0?'Nenhum doce até agora. 💗':over?`Passou ${sw-allow} do limite de hoje. Sem drama, é o desmame acontecendo.`:sw===allow?'No limite de hoje. Boa!':`Ainda ${allow-sw===1?'cabe 1 porção':'cabem '+(allow-sw)+' porções'} hoje.`}</p></div>
+  ${sweetIdeasHTML()}
   <div class="card wcard wsg"><h2>Seu desmame em 30 dias</h2><svg viewBox="0 0 300 120" style="width:100%"><line x1="0" x2="300" y1="100" y2="100" stroke="#eee"/>${area}${bars}<path d="M${(ti*bw+bw/2-6).toFixed(1)} 108h12l-6-7z" fill="#11121a"/>${tk}</svg><div class="legend" style="margin-top:4px"><span><i style="background:#ffe3ec"></i>limite do dia</span><span><i style="background:#f2a0bf"></i>você</span></div><p class="mini" style="margin:6px 0 0">O limite cai a cada semana até zerar. Referência da OMS: açúcares livres abaixo de 10% da energia do dia (cerca de 50 g numa dieta de 2.000 kcal), e o ideal é abaixo de 5%.</p>${srcHTML(['W'])}</div>`;
 }
 /* refeições */
@@ -1671,8 +1678,8 @@ const fGet=id=>FMAP[id]||FX[id]||null;
 const isDrink=f=>f.c==='bebi'||f.uc==='bebi'||/^(café|chá|suco|leite|achocolatado|refrigerante|água)/i.test(f.n);
 function fLv(f){if(isDrink(f))return f.fl.includes('s')?['wa','com açúcar']:f.ad?['me','com adoçante']:['ok','sem açúcar'];if(f.c==='doce'||f.uc==='doce')return['wa','doce'];if(f.fl.includes('h'))return['hs','sal de casa'];if((f.c==='frut'||f.uc==='frut')&&!f.fl.includes('s'))return['ok','natural'];const p=f.po[0],mg=f.na*p[1]/100;return mg>=400?['wa','muito sal']:mg>=150?['me','sal médio']:['ok','pouco sal']}
 function mealCalc(d){
-  let na=0,fi=0,pr=0,hs=0,s=0,u=0,kc=0,fr=!!d.fr;const hn=[];const gs=new Set(),why=[];
-  (d.it||[]).forEach(it=>{const f=fGet(it.i);if(!f||!it.q)return;const p=f.po[it.u]||f.po[0],g=p[1]*it.q;na+=f.na*g/100;fi+=f.fi*g/100;pr+=f.pr*g/100;kc+=(f.kc||0)*g/100;if(f.g)gs.add(f.g);if(f.fl.includes('s'))s=1;if(f.fl.includes('u'))u=1;if(f.fl.includes('f'))fr=true;if(f.fl.includes('h')){hs+=g;hn.push(f.n.replace(/\s*\(.*\)$/,'').toLowerCase())}});
+  let na=0,fi=0,pr=0,hs=0,s=0,u=0,kc=0,sw=0,fr=!!d.fr;const hn=[];const gs=new Set(),why=[];
+  (d.it||[]).forEach(it=>{const f=fGet(it.i);if(!f||!it.q)return;const p=f.po[it.u]||f.po[0],g=p[1]*it.q;na+=f.na*g/100;fi+=f.fi*g/100;pr+=f.pr*g/100;kc+=(f.kc||0)*g/100;if(f.g)gs.add(f.g);if(f.fl.includes('s')){s=1;sw+=it.q}if(f.fl.includes('u'))u=1;if(f.fl.includes('f'))fr=true;if(f.fl.includes('h')){hs+=g;hn.push(f.n.replace(/\s*\(.*\)$/,'').toLowerCase())}});
   const sl=SALC.find(x=>x[0]===(d.sl||'n'))||SALC[1],add=hs*sl[3]/100;na+=add;
   let sc=0;const GN={veg:'verdura ou legume',fru:'fruta',pro:'proteína',gra:'grão ou raiz'};
   ['veg','fru','pro','gra'].forEach(k=>{if(gs.has(k)){sc++;why.push('+1 '+GN[k])}});
@@ -1682,7 +1689,7 @@ function mealCalc(d){
   if(fr){sc--;why.push('−1 fritura')}
   if(na>1500){sc-=2;why.push('−2 muito sódio')}else if(na>800){sc--;why.push('−1 sódio alto')}
   const tg=[...gs];if(u)tg.push('ult');if(s)tg.push('doc');if(na>800)tg.push('sal');
-  return{na:Math.round(na),fi:Math.round(fi*10)/10,pr:Math.round(pr),sc,why,tg,hs:hs>0,hn,add:Math.round(add),q:kc<350?'l':kc<=750?'n':'p'};
+  return{na:Math.round(na),fi:Math.round(fi*10)/10,pr:Math.round(pr),sc,why,tg,hs:hs>0,hn,sw,add:Math.round(add),q:kc<350?'l':kc<=750?'n':'p'};
 }
 const eScore=x=>x&&x.sc!=null?x.sc:mScore(x&&x.tg);
 const melNa=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+(x.na||0),0);
@@ -1740,6 +1747,42 @@ function fNewSave(){
   try{RDB&&RDB.doc('foods/'+id).set(o).catch(()=>{})}catch(e){}
   if(melD)melD.it.push({i:id,q:1,u:0,n:o.n});fNew=null;fQ='';fC='';render();
 }
+const mealSw=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+(x.sw||0),0);
+function syncSweets(k){try{const r=rec(k),want=mealSw(k)+sumO(r.sugL||{});if((r.sweets||0)!==want)setRec(k,{sweets:want})}catch(e){}}
+const nextSlot=()=>{const h=new Date().getHours();return h<10?'cafe':h<12?'lm':h<15?'alm':h<18?'lt':h<21?'jan':'cei'};
+const SUGS={
+  cafe:[['Cuscuz com ovo',[['t533',1,0],['t488',1,0],['t471',1,0]]],['Tapioca com queijo minas',[['t9005',1,0],['t461',1,0],['t9002',1,0]]],['Macaxeira com ovo e mamão',[['t129',1,0],['t488',1,0],['t225',1,0]]]],
+  lm:[['Banana com castanha',[['t182',1,0],['t589',1,0]]],['Iogurte com mamão',[['t448',1,0],['t225',1,0]]],['Manga',[['t231',1,1]]]],
+  alm:[['Prato feito com frango',[['t3',1,0],['t561',1,0],['t410',1,0],['t161',1,0]]],['Macaxeira, carne e jerimum',[['t129',1,0],['t371',1,0],['t64',1,0]]],['Baião de dois com salada',[['t527',1,0],['t161',1,0]]]],
+  lt:[['Banana com aveia',[['t182',1,0],['t7',2,0]]],['Tapioca com banana',[['t9005',1,0],['t182',1,0]]],['Iogurte com manga',[['t448',1,0],['t231',1,1]]]],
+  jan:[['Legumes no vapor com ovo',[['t546',1,0],['t488',2,0]]],['Cuscuz com frango',[['t533',1,0],['t408',1,0]]],['Batata-doce com carne moída',[['t88',1,0],['t326',1,0],['t161',1,0]]]],
+  cei:[['Iogurte natural',[['t448',1,0]]],['Leite com banana',[['t458',1,0],['t182',1,0]]],['Chá de erva-doce',[['t475',1,0]]]]
+};
+const DOCES=[['Manga gelada com iogurte',[['t231',1,1],['t448',1,0]]],['Banana amassada com aveia e canela',[['t182',1,0],['t7',2,0]]],['Tapioca com banana',[['t9005',1,0],['t182',1,0]]]];
+let sugSlot=null;
+function sugItems(list){return list.map(([i,q,u])=>({i,q,u,n:(fGet(i)||{}).n||''}))}
+function sugBox(title,list,slot,idx,kind,tone){
+  const it=sugItems(list),ok=it.every(x=>fGet(x.i)),c=ok?mealCalc({it,sl:'p'}):null;
+  return `<div class="sgx ${tone}"><div class="sgt"><b>${esc(title)}</b>${c&&kind==='na'?`<span>≈ ${nf(c.na)} mg</span>`:''}</div><p>${it.map(x=>esc(x.n)).join(' · ')}</p><button data-act="sugreg" data-k="${kind}" data-s="${slot}" data-v="${idx}">＋ Registrar essa refeição</button></div>`;
+}
+function sodIdeasHTML(day,mn){
+  foodLoad();if(!foodsReady())return `<div class="card wcard wsl"><h2>Ideias com pouco sódio</h2><p class="mini">Carregando a lista de alimentos…</p></div>`;
+  const sl=sugSlot||nextSlot(),m=MEALS.find(x=>x[0]===sl),left=Math.max(0,2000-mn);
+  return `<div class="card wcard wsl"><h2>Ideias com pouco sódio</h2><p class="mini" style="margin:2px 0 10px">Para ${esc(m[2].toLowerCase())}, com pouco sal na comida de casa.${mn?` Ainda cabem cerca de ${nf(left)} mg hoje.`:''}</p>
+  <div class="chips sgs">${MEALS.map(x=>`<button data-act="sugslot" data-v="${x[0]}" class="${x[0]===sl?'on':''}">${x[1]} ${({cafe:'Café',lm:'Lanche manhã',alm:'Almoço',lt:'Lanche tarde',jan:'Jantar',cei:'Ceia'})[x[0]]}</button>`).join('')}</div>
+  ${(SUGS[sl]||[]).map((sg,i)=>sugBox(sg[0],sg[1],sl,i,'na','sgn')).join('')}</div>`;
+}
+function sweetIdeasHTML(){
+  foodLoad();const sl=['lm','lt','cei'].includes(nextSlot())?nextSlot():'lt';
+  const tips=[['💧','Beba um copo de água e espere 10 minutos','muitas vezes a vontade passa'],['🥭','Coma uma fruta','manga, banana, caju ou umbu adoçam e trazem fibra junto'],['🍳','Proteína no café da manhã','ovo, iogurte ou queijo ajudam a segurar a vontade mais tarde'],['⏰','Não pule refeições','fome forte puxa a vontade de doce'],['😴','Durma bem','noites curtas aumentam a vontade de açúcar'],['🙈','Doce fora de vista','é mais fácil resistir ao que não fica à mão']];
+  return `<div class="card wcard wsg"><h2>Bateu vontade de doce?</h2><ul class="sgtips">${tips.map(t=>`<li><span>${t[0]}</span><div><b>${t[1]}</b><small>${t[2]}</small></div></li>`).join('')}</ul><p class="mini" style="margin:6px 0 0">Nas primeiras semanas a vontade costuma ser maior; com o tempo o paladar se acostuma e a fruta fica mais doce.</p>${srcHTML(['C','A'])}</div>
+  <div class="card wcard wsg"><h2>Doce sem açúcar</h2><p class="mini" style="margin:2px 0 10px">Ideias com o açúcar da própria fruta.</p>${foodsReady()?DOCES.map((sg,i)=>sugBox(sg[0],sg[1],sl,i,'doce','sgd')).join(''):'<p class="mini">Carregando…</p>'}</div>`;
+}
+function sugReg(kind,slot,idx){
+  const list=kind==='doce'?(DOCES[idx]||[])[1]:((SUGS[slot]||[])[idx]||[])[1];if(!list)return;
+  regSec='mel';melE={t:slot,i:-1};melD={tg:[],q:'n',f:'',h:nowT(),x:'',it:sugItems(list),sl:'p',fr:false,fs:[],qm:false};fQ='';fC='';fNew=null;render();
+  setTimeout(()=>{const el=document.querySelector('.mf');if(el)el.scrollIntoView({block:'center'})},60);
+}
 function mealFormNew(m){
   foodLoad();const d=melD,has=d.it.length,c=has?mealCalc(d):null,sc=has?c.sc:mScore(d.tg),lb=mLab(sc),old=melE&&melE.i>=0?(((body.mel||{})[cur]||[])[melE.i]||{}):{},day=melNa(cur)-(old.na||0)+(has?c.na:0)+sodMg(rec(cur)),pct=Math.min(100,day/20);
   const box=`<div class="msc ${sc>0?'pos':sc<0?'neg':''}"><b>${has||d.tg.length?sgn(sc):'0'}</b><span>${has||d.tg.length?lb[0]+' '+lb[1]:'Busque o que tinha no prato'}${has&&c.why.length?`<small class="fwhy">${c.why.join(' · ')}</small>`:''}</span></div>`;
@@ -1757,6 +1800,8 @@ function mealFormNew(m){
   <label class="photobtn pfm lbi">📷 Adicionar foto da refeição<input type="file" accept="image/*" class="pin" data-k="meal" data-s="${m[0]}" data-g="ref"></label><p class="mini" style="margin:8px 0 0">Valores da tabela TACO (Unicamp) por porção caseira aproximada.</p><div class="two" style="margin-top:12px"><button data-act="melcancel">Cancelar</button><button class="main" data-act="melsave" style="margin:0">Salvar</button></div></div>`;
 }
 function foodAct(act,v,a){
+  if(act==='sugslot'){sugSlot=v;render();return true}
+  if(act==='sugreg'){sugReg(a.dataset.k,a.dataset.s,+v);return true}
   if(act==='cmwhy'){cmWhy[v]=!cmWhy[v];render();return true}
   if(act==='fadd'&&melD){if(!fGet(v))return true;const ex=melD.it.find(x=>x.i===v);if(ex)ex.q++;else melD.it.push({i:v,q:1,u:0,n:fGet(v).n});fQ='';fC='';render();return true}
   if(act==='fq'&&melD){const it=melD.it[+v];if(it){it.q+= +a.dataset.d;if(it.q<=0)melD.it.splice(+v,1)}render();return true}
@@ -2339,6 +2384,9 @@ function waterGoal(k){
   return{w,base,ex,ml,cups:Math.max(4,Math.min(16,Math.ceil(ml/250)))};
 }
 const SRC={A:['Cleveland Clinic — por que o peso oscila','https://health.clevelandclinic.org/weight-fluctuations'],B:['Henry Ford Health — variação diária do peso','https://www.henryford.com/blog/2021/04/daily-weight-change-explained'],C:['Hum Nutr Clin Nutr, 1982 — 1 g de glicogênio retém ~3,2 g de água','https://pubmed.ncbi.nlm.nih.gov/6811511/'],D:['Am J Clin Nutr, 1992 — glicogênio e perda de peso inicial','https://pubmed.ncbi.nlm.nih.gov/1615908'],E:['EFSA (2010) — ingestão adequada de água','https://knowledge4policy.ec.europa.eu/health-promotion-knowledge-gateway/defining-water-recommendations-3_en'],F:['EFSA e IOM — água total e bebidas (tabela)','https://pmc.ncbi.nlm.nih.gov/articles/PMC4473081/table/Tab1']};
+SRC.G=['Ministério da Saúde — Guia Alimentar: sal e açúcar em pequenas quantidades','https://www.gov.br/saude/pt-br/assuntos/saude-brasil/eu-quero-me-alimentar-melhor/noticias/2022/por-que-oleos-gorduras-sal-e-acucar-devem-ser-utilizados-em-pequenas-quantidades-em-preparacoes-culinarias'];
+SRC.C=['Cleveland Clinic — como controlar a vontade de doce','https://health.clevelandclinic.org/how-to-stop-sugar-cravings'];
+SRC.A=['AARP — formas de reduzir a vontade de açúcar','https://www.aarp.org/health/healthy-living/info-2023/stop-craving-sweets-sugar.html'];
 SRC.T=['TACO — Tabela Brasileira de Composição de Alimentos, 4ª ed. (NEPA/Unicamp, 2011)','https://www.cfn.org.br/index.php/biblioteca/tabela-brasileira-de-composicao-de-alimentos-4a-edicao/'];
 const srcHTML=ks=>`<div class="wsrc"><b>Fontes</b>${ks.map(k=>`<a href="${SRC[k][1]}" target="_blank" rel="noopener noreferrer">${SRC[k][0]}</a>`).join('')}</div>`;
 SRC.W=['OMS — alimentação saudável (sódio menor que 2 g/dia, açúcares livres menores que 10% da energia)','https://www.who.int/news-room/fact-sheets/detail/healthy-diet'];
@@ -2859,7 +2907,7 @@ document.addEventListener('click',e=>{
   if(act==='melq'&&melD){melD.q=v;melD.qm=true;render();return}
   if(act==='melf'&&melD){const i=melD.fs.indexOf(v);if(i>=0)melD.fs.splice(i,1);else melD.fs.push(v);render();return}
   if(act==='melcancel'){melE=null;melD=null;fNew=null;fQ='';fC='';render();return}
-  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.fs[0]||'',fs:melD.fs.slice(),h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg,wy:c.why.slice(),q:melD.qm?melD.q:c.q,qm:!!melD.qm})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();comMeal(cur,e);render();return}
+  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.fs[0]||'',fs:melD.fs.slice(),h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg,wy:c.why.slice(),sw:c.sw,q:melD.qm?melD.q:c.q,qm:!!melD.qm})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();syncSweets(cur);comMeal(cur,e);render();return}
   if(act==='phtag'){phTag=v;render();return}
   if(act==='phadd'){phCtx={s:a.dataset.s||'',g:a.dataset.g||'dia'};phErr='';const x=document.getElementById('phy');if(x){x.value='';x.click()}return}
   if(act==='phdel'){phDel(v);render();return}
@@ -2913,7 +2961,7 @@ document.addEventListener('click',e=>{
   else if(act==='mealT')melT=v;
   else if(act==='mealQ')melQ=v;
   else if(act==='meladd'){if(melT){const o=bd('mel'),l=o[cur]||[];l.push({t:melT,q:melQ,x:melX.slice(0,80)});o[cur]=l;queueBody();comMeal(cur,l[l.length-1]);melT=null;melX=''}}
-  else if(act==='meldel'){const l=bd('mel')[cur]||[];l.splice(+v,1);queueBody()}
+  else if(act==='meldel'){const l=bd('mel')[cur]||[];l.splice(+v,1);queueBody();syncSweets(cur)}
   else if(act==='cymon'){const q=cyMonth.split('-').map(Number),dt=new Date(q[0],q[1]-1+ +v,1);cyMonth=dt.getFullYear()+'-'+pz(dt.getMonth()+1)+'-01'}
   else if(act==='cyday'){if(v<=TODAY){if(cyEdit){const q=cyRec(v);q.f=q.f>0?0:1;cyClean(v);queueBody()}else{cyDate=v;setTimeout(()=>window.scrollTo(0,0))}}}
   else if(act==='cydn'){const q=addD(cyDate,+v);if(q<=TODAY)cyDate=q}
