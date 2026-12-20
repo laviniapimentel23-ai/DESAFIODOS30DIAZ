@@ -1609,17 +1609,17 @@ function mealFormOld(m){
 /* ===== base de alimentos (TACO, NEPA/UNICAMP) ===== */
 const FCAT=[['cafe','🥖','Cuscuz, pães e café'],['raiz','🍠','Macaxeira e raízes'],['feij','🍛','Arroz, feijão e grãos'],['carn','🍗','Carnes, frango e peixe'],['ovol','🥚','Ovos, leite e queijos'],['frut','🥭','Frutas'],['verd','🥬','Verduras e legumes'],['bebi','🥤','Bebidas'],['prat','🍲','Pratos prontos'],['lanc','🥨','Lanches e industrializados'],['doce','🍬','Doces'],['gord','🧈','Manteiga, óleos e molhos'],['meus','⭐','Adicionados pelo grupo']];
 const SALC=[['z','🚫','Não',0],['p','🤏','Pouco',120],['n','🧂','Normal',300],['b','🧂','Bastante',550]];
-const FVAR=[[[488,'cozido'],[490,'frito'],[489,'mexido'],[484,'omelete']],[[91,'cozida'],[93,'frita'],[94,'sauté']],[[129,'cozida'],[132,'frita']],[[301,'assado'],[303,'frito']],[[318,'assada'],[320,'frita']],[[410,'grelhado'],[408,'cozido'],[406,'assado'],[401,'à milanesa']],[[398,'cozida'],[396,'assada']],[[423,'grelhada'],[422,'frita']],[[420,'grelhada'],[419,'frita']],[[417,'grelhado'],[416,'frito']],[[429,'grelhada'],[428,'frita']],[[440,'assado'],[442,'frito']]].map(g=>g.map(([i,l])=>['t'+i,l]));
+const FVAR=[[[488,'cozido'],[490,'frito'],[489,'mexido'],[484,'omelete']],[[91,'cozida'],[93,'frita'],[94,'sauté']],[[129,'cozida'],[132,'frita']],[[301,'assado'],[303,'frito']],[[318,'assada'],[320,'frita']],[[410,'grelhado'],[408,'cozido'],[406,'assado'],[401,'à milanesa']],[[398,'cozida'],[396,'assada']],[[423,'grelhada'],[422,'frita']],[[420,'grelhada'],[419,'frita']],[[417,'grelhado'],[416,'frito']],[[429,'grelhada'],[428,'frita']],[[440,'assado'],[442,'frito']],[[471,'sem açúcar'],[9001,'com açúcar']],[[9002,'sem açúcar'],[9003,'com açúcar']],[[215,'sem açúcar'],[9004,'com açúcar']],[[9005,'simples'],[551,'com manteiga']],[[533,'puro'],[9006,'com manteiga']]].map(g=>g.map(([i,l])=>['t'+i,l]));
 const fVarOf=id=>FVAR.find(g=>g.some(v=>v[0]===id));
-const FXNA=[['p','Pouco sal',60],['m','Sal médio',350],['a','Muito sal',800]];
 let FOODS=null,FMAP={},FX={},fQ='',fC='',fNew=null;
 const fnorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function foodsReady(){if(FOODS)return true;if(!window.TACO)return false;FOODS=window.TACO.map(a=>({id:'t'+a[0],n:a[1],tn:a[2],c:a[3],g:a[4],fl:a[5],na:a[6],fi:a[7],pr:a[8],kc:a[9],po:a[10],k:a[11]}));FOODS.forEach(f=>{FMAP[f.id]=f});return true}
-function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=1';s.onload=()=>{foodsReady();if(melD&&!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
-function fxPut(x){if(!x||!x.n||!x.id)return;FX[x.id]=Object.assign({},x,{c:'meus',k:fnorm(x.n),po:[[x.pl||'1 porção',100]],fi:+x.fi||0,pr:+x.pr||0})}
+function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=2';s.onload=()=>{foodsReady();if(melD&&!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
+function fxPut(x){if(!x||!x.n||!x.id)return;FX[x.id]=Object.assign({},x,{fl:x.fl||'',c:'meus',k:fnorm(x.n),po:[[x.pl||'1 porção',100]],fi:+x.fi||0,pr:+x.pr||0})}
 function fxListen(){try{(body.fx||[]).forEach(fxPut)}catch(e){}if(!RDB||fxListen.on)return;fxListen.on=1;try{RDB.collection('foods').onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data();if(x)fxPut(Object.assign({},x,{id:d.id}))})},()=>{})}catch(e){}}
 const fGet=id=>FMAP[id]||FX[id]||null;
-function fLv(f){if(f.fl.includes('h'))return['hs','sal de casa'];const p=f.po[0],mg=f.na*p[1]/100;return mg>=400?['wa','muito sal']:mg>=150?['me','sal médio']:['ok','pouco sal']}
+const isDrink=f=>f.c==='bebi'||f.uc==='bebi'||/^(café|chá|suco|leite|achocolatado|refrigerante|água)/i.test(f.n);
+function fLv(f){if(isDrink(f))return f.fl.includes('s')?['wa','com açúcar']:f.ad?['me','com adoçante']:['ok','sem açúcar'];if(f.c==='doce'||f.uc==='doce')return['wa','doce'];if(f.fl.includes('h'))return['hs','sal de casa'];if((f.c==='frut'||f.uc==='frut')&&!f.fl.includes('s'))return['ok','natural'];const p=f.po[0],mg=f.na*p[1]/100;return mg>=400?['wa','muito sal']:mg>=150?['me','sal médio']:['ok','pouco sal']}
 function mealCalc(d){
   let na=0,fi=0,pr=0,hs=0,s=0,u=0,kc=0,fr=!!d.fr;const hn=[];const gs=new Set(),why=[];
   (d.it||[]).forEach(it=>{const f=fGet(it.i);if(!f||!it.q)return;const p=f.po[it.u]||f.po[0],g=p[1]*it.q;na+=f.na*g/100;fi+=f.fi*g/100;pr+=f.pr*g/100;kc+=(f.kc||0)*g/100;if(f.g)gs.add(f.g);if(f.fl.includes('s'))s=1;if(f.fl.includes('u'))u=1;if(f.fl.includes('f'))fr=true;if(f.fl.includes('h')){hs+=g;hn.push(f.n.replace(/\s*\(.*\)$/,'').toLowerCase())}});
@@ -1650,20 +1650,42 @@ function fRes(){const el=document.getElementById('fres');if(el)el.innerHTML=fLis
 function fItemsHTML(d){
   if(!d.it.length)return '';
   return `<div class="fits">${d.it.map((it,j)=>{const f=fGet(it.i);if(!f)return `<div class="fit"><div class="grow"><b>${esc(it.n||'Alimento')}</b></div><button class="fx" data-act="fq" data-v="${j}" data-d="-99" aria-label="Remover">✕</button></div>`;const p=f.po[it.u]||f.po[0],g=p[1]*it.q,mg=Math.round(f.na*g/100);
-    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':'≈ '+nf(mg)+' mg de sódio'}</small></div>${(()=>{const g=fVarOf(it.i);return g?`<div class="fvar">${g.filter(v=>fGet(v[0])).map(v=>`<button data-act="fvar" data-v="${j}" data-i="${v[0]}" class="${v[0]===it.i?'on':''}">${v[1]}</button>`).join('')}</div>`:''})()}</div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
+    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':isDrink(f)?fLv(f)[1]:'≈ '+nf(mg)+' mg de sódio'}</small></div>${(()=>{const g=fVarOf(it.i);return g?`<div class="fvar">${g.filter(v=>fGet(v[0])).map(v=>`<button data-act="fvar" data-v="${j}" data-i="${v[0]}" class="${v[0]===it.i?'on':''}">${v[1]}</button>`).join('')}</div>`:''})()}</div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
 }
+const FNQ={
+  ac:['Tem açúcar?',[['n','Sem açúcar'],['s','Com açúcar'],['d','Com adoçante']]],
+  kind:['Que tipo de bebida?',[['nat','🍊 Natural (suco da fruta, chá, água de coco)'],['ind','🥫 Industrializada (caixinha, lata, refri)'],['pro','💪 Proteica (whey, shake, iogurte)'],['lei','🥛 Com leite'],['alc','🍺 Alcoólica']]],
+  fprep:['Como é?',[['fre','Fresca'],['cal','Em calda ou doce'],['sec','Seca ou desidratada']]],
+  vprep:['Como você come?',[['cru','Crua (salada)'],['cas','Cozida ou refogada em casa'],['ind','Em conserva ou lata']]],
+  sal:['E o sal?',[['cas','🏠 Feito em casa (eu boto o sal)'],['p','Vem com pouco sal'],['m','Vem com sal médio'],['a','Vem muito salgado']]]
+};
+const FNT={fr:'🍳 frito',ind:'📦 industrializado',sd:'🍬 doce ou adoçado'};
+const FNC={bebi:{q:['kind','ac'],t:[],pl:'1 copo (200 ml)'},doce:{q:[],t:['ind'],pl:'1 porção'},frut:{q:['fprep'],t:[],pl:'1 unidade'},verd:{q:['vprep'],t:[],pl:'1 porção'},
+  gord:{q:['sal'],t:['ind'],pl:'1 colher de chá'},lanc:{q:['sal'],t:['sd','ind','fr'],pl:'1 porção'},cafe:{q:['sal'],t:['sd','ind','fr'],pl:'1 porção'},
+  carn:{q:['sal'],t:['fr','ind'],pl:'1 porção'},ovol:{q:['sal'],t:['fr','ind'],pl:'1 porção'},raiz:{q:['sal'],t:['fr'],pl:'1 porção'},feij:{q:['sal'],t:['ind'],pl:'1 concha'},prat:{q:['sal'],t:['fr'],pl:'1 porção'}};
+const fnCfg=c=>FNC[c]||FNC.lanc;
 function fNewHTML(){
-  const x=fNew;return `<div class="fnf"><b>Novo alimento para o grupo</b><p class="mini" style="margin:2px 0 8px">Fica salvo e aparece na busca de todas.</p>
-  <input id="fnn" maxlength="40" value="${esc(x.n)}" placeholder="Nome (ex.: queijo coalho)"><input id="fnp" maxlength="30" value="${esc(x.pl)}" placeholder="Porção (ex.: 1 fatia)" style="margin-top:8px">
+  const x=fNew,cf=fnCfg(x.c);
+  return `<div class="fnf"><b>Novo alimento para o grupo</b><p class="mini" style="margin:2px 0 8px">Fica salvo e aparece na busca de todas.</p>
+  <input id="fnn" maxlength="40" value="${esc(x.n)}" placeholder="Nome (ex.: queijo coalho)">
   <span class="lab">Grupo</span><div class="chips">${FCAT.filter(c=>c[0]!=='meus').map(c=>`<button data-act="fnc" data-v="${c[0]}" class="${x.c===c[0]?'on':''}">${c[1]} ${c[2]}</button>`).join('')}</div>
-  <span class="lab">Quanto sal tem uma porção?</span><div class="chips">${FXNA.map(q=>`<button data-act="fns" data-v="${q[0]}" class="${x.sl===q[0]?'on':''}">${q[1]}</button>`).join('')}</div>
-  <span class="lab">É…</span><div class="chips"><button data-act="fnt" data-v="s" class="${x.s?'on':''}">🍬 doce ou adoçado</button><button data-act="fnt" data-v="u" class="${x.u?'on':''}">📦 industrializado</button><button data-act="fnt" data-v="f" class="${x.f?'on':''}">🍳 frito</button></div>
+  ${cf.q.map(k=>`<span class="lab">${FNQ[k][0]}</span><div class="chips">${FNQ[k][1].map(o=>`<button data-act="fnq" data-k="${k}" data-v="${o[0]}" class="${x[k]===o[0]?'on':''}">${o[1]}</button>`).join('')}</div>`).join('')}
+  ${cf.t.length?`<span class="lab">Também é…</span><div class="chips">${cf.t.map(k=>`<button data-act="fnt" data-v="${k}" class="${x[k]?'on':''}">${FNT[k]}</button>`).join('')}</div>`:''}
+  <span class="lab">Porção</span><input id="fnp" maxlength="30" value="${esc(x.pl)}" placeholder="Ex.: 1 fatia">
   ${x.err?`<p class="mini" style="color:#c0505f">${x.err}</p>`:''}<div class="two" style="margin-top:12px"><button data-act="fncancel">Cancelar</button><button class="main" data-act="fnsave" style="margin:0">Adicionar</button></div></div>`;
 }
 function fNewSave(){
-  const x=fNew,n=x.n.trim();if(n.length<2){x.err='Escreva o nome do alimento.';render();return}
-  const GG={frut:'fru',verd:'veg',carn:'pro',ovol:'pro',raiz:'gra',feij:'gra'},fl=(x.s?'s':'')+(x.u?'u':'')+(x.f?'f':''),id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  const o={n:n.slice(0,40),pl:(x.pl.trim()||'1 porção').slice(0,30),uc:x.c,g:(x.s||x.u)?'':(GG[x.c]||''),fl,na:(FXNA.find(q=>q[0]===x.sl)||FXNA[0])[2],by:pid,ts:Date.now()};
+  const x=fNew,n=x.n.trim(),c=x.c,cf=fnCfg(c);if(n.length<2){x.err='Escreva o nome do alimento.';render();return}
+  const miss=cf.q.find(k=>!x[k]);if(miss){x.err='Responda: '+FNQ[miss][0].toLowerCase();render();return}
+  let s=0,u=0,f=0,h=0,na=60,g='',ad=0;
+  if(c==='bebi'){na=x.kind==='pro'||x.kind==='lei'?80:10;s=x.ac==='s'?1:0;ad=x.ac==='d'?1:0;u=x.kind==='ind'?1:0;g=x.kind==='pro'||x.kind==='lei'?'pro':''}
+  else if(c==='doce'){na=60;s=1;u=x.ind?1:0}
+  else if(c==='frut'){na=2;s=x.fprep==='cal'?1:0;g=s?'':'fru'}
+  else if(c==='verd'){na=x.vprep==='ind'?350:10;h=x.vprep==='cas'?1:0;u=x.vprep==='ind'?1:0;g=u?'':'veg'}
+  else{na={cas:20,p:60,m:350,a:800}[x.sal]||60;h=x.sal==='cas'?1:0;s=x.sd?1:0;u=x.ind?1:0;f=x.fr?1:0;
+    g=(s||u)?'':({carn:'pro',ovol:'pro',raiz:'gra',feij:'gra'}[c]||'')}
+  const fl=(s?'s':'')+(u?'u':'')+(f?'f':'')+(h?'h':''),id='x'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const o={n:n.slice(0,40),pl:(x.pl.trim()||cf.pl).slice(0,30),uc:c,g,fl,na,ad,by:pid,ts:Date.now()};
   fxPut(Object.assign({id},o));if(!Array.isArray(body.fx))body.fx=[];body.fx.push(Object.assign({id},o));queueBody();
   try{RDB&&RDB.doc('foods/'+id).set(o).catch(()=>{})}catch(e){}
   if(melD)melD.it.push({i:id,q:1,u:0,n:o.n});fNew=null;fQ='';fC='';render();
@@ -1691,9 +1713,9 @@ function foodAct(act,v,a){
   if(act==='fcat'){fC=v||'';fQ='';render();return true}
   if(act==='fsl'&&melD){melD.sl=v;render();return true}
   if(act==='fvar'&&melD){const it=melD.it[+v],f=fGet(a.dataset.i);if(it&&f){const ex=melD.it.findIndex((o,k)=>k!==+v&&o.i===f.id);if(ex>=0){melD.it[ex].q+=it.q;melD.it.splice(+v,1)}else{it.i=f.id;it.n=f.n;it.u=0}}render();return true}
-  if(act==='fnew'){fNew={n:fQ.trim(),pl:'1 porção',c:fC&&fC!=='meus'?fC:'lanc',sl:'p',s:0,u:0,f:0};render();return true}
-  if(act==='fnc'&&fNew){fNew.c=v;render();return true}
-  if(act==='fns'&&fNew){fNew.sl=v;render();return true}
+  if(act==='fnew'){const c0=fC&&fC!=='meus'?fC:'lanc';fNew={n:fQ.trim(),pl:fnCfg(c0).pl,c:c0};render();return true}
+  if(act==='fnc'&&fNew){fNew.c=v;if(!fNew.plT)fNew.pl=fnCfg(v).pl;fNew.err='';render();return true}
+  if(act==='fnq'&&fNew){fNew[a.dataset.k]=v;fNew.err='';render();return true}
   if(act==='fnt'&&fNew){fNew[v]=fNew[v]?0:1;render();return true}
   if(act==='fncancel'){fNew=null;render();return true}
   if(act==='fnsave'&&fNew){fNewSave();return true}
@@ -2855,7 +2877,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='mkname'&&mk){mk.name=e.target.value.slice(0,14);return}
   if(e.target.id==='fsrch'){fQ=e.target.value;fC='';fRes();return}
   if(e.target.id==='fnn'){if(fNew)fNew.n=e.target.value;return}
-  if(e.target.id==='fnp'){if(fNew)fNew.pl=e.target.value;return}
+  if(e.target.id==='fnp'){if(fNew){fNew.pl=e.target.value;fNew.plT=1}return}
   if(e.target.id==='melx'){if(melD)melD.x=e.target.value;return}
   if(e.target.id==='melh'){if(melD)melD.h=e.target.value;return}
   const k=e.target.dataset&&e.target.dataset.wiz;
