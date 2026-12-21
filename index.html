@@ -3021,7 +3021,8 @@ function meHTML(){
 
 /* ---------- eventos ---------- */
 function pick(id){
-  pid=id;mine=players[id]||null;body={weights:{}};tab='home';mk=newMk();mkSolo=false;bodyLoaded=false;mineLoaded=false;
+  let rt=null;try{const r=JSON.parse(sessionStorage.getItem('desafio-volta')||'null');sessionStorage.removeItem('desafio-volta');if(r&&r.pid===id&&['home','evo','astro','tea','rank','me'].includes(r.tab))rt=r}catch(e){}
+  pid=id;mine=players[id]||null;body={weights:{}};tab=rt?rt.tab:'home';mk=newMk();mkSolo=false;bodyLoaded=false;mineLoaded=false;
   if(unsubBody)unsubBody();
   bodyRef=db.collection('data/users/p-'+id).doc(id);let lastB='';
   unsubBody=bodyRef.onSnapshot(s=>{
@@ -3030,9 +3031,12 @@ function pick(id){
     (wiz||typing())||render();
   },()=>{});
   try{const fl='desafio-mig3-'+id;if(!localStorage.getItem(fl)&&uid){let dn=false,un=null;un=db.collection('data/users/'+uid).doc(id).onSnapshot(s=>{if(dn||!s.exists||pid!==id)return;dn=true;try{un&&un()}catch(e){}const d=s.data();['weights','hum','mel','tea'].forEach(k=>{body[k]=Object.assign({},d[k]||{},body[k]||{})});['height','age','initial','cyc'].forEach(k=>{if(body[k]==null||body[k]==='')if(d[k]!=null)body[k]=d[k]});try{localStorage.setItem(fl,'1')}catch(e){}queueBody();(wiz||typing())||render()},()=>{});setTimeout(()=>{try{un&&un()}catch(e){}},9000)}}catch(e){}
-  if(mine){clampCur()}else{wiz={step:0,age:25,weight:65,height:165,act:1,sweets:4,goals:[],stress:3,bloat:3,sleep:7}}
+  if(mine){clampCur()}else{wiz={step:0,age:25,weight:65,height:165,act:1,sweets:4,goals:[],stress:3,bloat:3,sleep:7};tab='home';rt=null}
   render();window.scrollTo(0,0);
+  if(rt&&rt.y){let n=0;const go=()=>{if(window.scrollY>0&&n>0)return;window.scrollTo(0,rt.y);if(++n<8&&Math.abs(window.scrollY-rt.y)>40)setTimeout(go,250)};setTimeout(go,200)}
 }
+/* ao recarregar, volta para a mesma aba e posição */
+window.addEventListener('pagehide',()=>{try{if(pid&&mine&&!wiz)sessionStorage.setItem('desafio-volta',JSON.stringify({pid,tab:tab==='reg'?'home':tab,y:Math.round(window.scrollY)}))}catch(e){}});
 const typing=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.type!=='range'&&mine&&!wiz};
 async function finish(){
   const w=wiz;
@@ -3326,6 +3330,7 @@ function makeLocalDb(real){
       players={};snap.docs.forEach(d=>{players[d.id]=d.data()});
       if(pid&&mine&&players[pid]){mineLoaded=true;if(mine!==players[pid])mine=mergeMine(mine,players[pid]);players[pid]=mine}
       else if(pid&&!mine&&!wiz&&players[pid]){mine=players[pid];clampCur()}
+      if(!pid){try{const r=JSON.parse(sessionStorage.getItem('desafio-volta')||'null');if(r&&r.pid&&players[r.pid]){pick(r.pid);return}}catch(e){}}
       if(wiz||typing())return;
       render();
     },()=>{});
