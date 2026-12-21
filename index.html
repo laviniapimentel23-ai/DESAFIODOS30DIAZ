@@ -2416,7 +2416,7 @@ function render(){
   app.innerHTML=({home:homeHTML,evo:evoHTML,reg:regHTML,rank:rankHTML,tea:teaHTML,me:meHTML,astro:astroTab})[tab]();post();
 }
 function astroTab(){if(window.astroHTML)return astroHTML();astroLoad();return '<div class="card empty" style="margin-top:20px">🔮 Abrindo o céu…</div>'}
-function astroLoad(){if(astroLoad.p)return;astroLoad.p=1;const add=(src,cb)=>{const s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=()=>{astroLoad.p=0;const ap=$('#app');if(tab==='astro'&&ap)ap.innerHTML='<div class="card empty" style="margin-top:20px">Não consegui abrir agora. Verifique a internet e tente de novo.</div>'};document.head.appendChild(s)};add('astronomy.min.js?v=1',()=>add('astro.js?v=3',()=>{if(tab==='astro'&&!typing())render()}))}
+function astroLoad(){if(astroLoad.p)return;astroLoad.p=1;const add=(src,cb)=>{const s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=()=>{astroLoad.p=0;const ap=$('#app');if(tab==='astro'&&ap)ap.innerHTML='<div class="card empty" style="margin-top:20px">Não consegui abrir agora. Verifique a internet e tente de novo.</div>'};document.head.appendChild(s)};add('astronomy.min.js?v=1',()=>add('astro.js?v=4',()=>{if(tab==='astro'&&!typing())render()}))}
 function gateFace2(p){const q=players[p.id],t=q&&q.start?avType(q):'letter';
   if(t==='photo')return `<img class="pgph" src="${q.photo}" alt="">`;
   if(t==='mascot')return `<div class="pgms">${mascotSVG(q.mascot,'happy',1)}</div>`;
