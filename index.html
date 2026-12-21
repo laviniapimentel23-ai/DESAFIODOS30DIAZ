@@ -972,6 +972,7 @@ button.npb{border:0!important;background:#173126!important;color:#fff!important;
 .tw .twq b{color:inherit;font-size:24px}.tw .twq p{color:inherit;opacity:.85;font-weight:600}
 .tw .twq.r-hum{background:linear-gradient(155deg,#FF9ECF,#B79CFF 50%,#7FC8FF)}
 .tw .twq.r-chk{background:linear-gradient(155deg,#FFD3A5,#FD9F9F 50%,#F5A3D0)}
+.tw .twq.r-vd{background:linear-gradient(155deg,#E9D5FF,#FFC8DD 60%,#FFE4C7)}.vdbox{margin-top:12px;text-align:center}.vdbtn{display:inline-flex;align-items:center;gap:8px;width:100%;justify-content:center;padding:13px 14px!important;border-radius:16px!important;background:linear-gradient(135deg,#f7a6c4,#c9a7f5)!important;color:#fff!important;font-weight:800;font-size:15px;border:0!important;box-shadow:0 6px 16px rgba(214,120,170,.3)}.vdbtn:active{transform:scale(.97)}.vdbtn span{font-size:20px}.vdn{margin:8px 0 0!important}.vdmsg{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:#fff1f6;color:#8a3a5c;font-size:13.5px;font-weight:600}
 .tw .twq.r-sw{background:linear-gradient(155deg,#FFB3C7,#FFD6A5 55%,#FDF2A0)}
 .tw .twq.t-meta{background:linear-gradient(155deg,#E6FF8A,#7CF5B4 50%,#6ED3FF);color:#0E3A1C}
 .tw .twq.t-win{background:linear-gradient(155deg,#FFE29A,#FFB86B 50%,#FF8FB1);color:#3A1020}
@@ -1696,7 +1697,7 @@ function sugarHTML(r,allow,sw){
   const ti=Math.max(0,Math.min(N-1,diff(cur,mine.start)));
   return `<div class="card wcard wsg"><div class="row sp"><h2>Açúcar de hoje</h2><span class="chip ${over?'bad':''}">limite: ${allow}</span></div>
   <div class="sgr"><svg viewBox="0 0 130 130"><circle cx="65" cy="65" r="52" fill="#fff6f9" stroke="#ffe3ec" stroke-width="12"/><circle cx="65" cy="65" r="52" fill="none" stroke="${over?'#ef8d8d':'#f2a0bf'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}" transform="rotate(-90 65 65)"/></svg><div class="sgc"><b>${sw}</b><span>de ${allow} porções</span></div></div>
-  <p class="mini" style="text-align:center;margin:0">${sw===0?'Nenhum doce até agora. 💗':over?`Passou ${sw-allow} do limite de hoje. Sem drama, é o desmame acontecendo.`:sw===allow?'No limite de hoje. Boa!':`Ainda ${allow-sw===1?'cabe 1 porção':'cabem '+(allow-sw)+' porções'} hoje.`}</p></div>
+  <p class="mini" style="text-align:center;margin:0">${sw===0?'Nenhum doce até agora. 💗':over?`Passou ${sw-allow} do limite de hoje. Sem drama, é o desmame acontecendo.`:sw===allow?'No limite de hoje. Boa!':`Ainda ${allow-sw===1?'cabe 1 porção':'cabem '+(allow-sw)+' porções'} hoje.`}</p>${cur===TODAY?vdHTML():''}</div>
   ${sweetIdeasHTML()}
   <div class="card wcard wsg"><h2>Seu desmame em 30 dias</h2><svg viewBox="0 0 300 120" style="width:100%"><line x1="0" x2="300" y1="100" y2="100" stroke="#eee"/>${area}${bars}<path d="M${(ti*bw+bw/2-6).toFixed(1)} 108h12l-6-7z" fill="#11121a"/>${tk}</svg><div class="legend" style="margin-top:4px"><span><i style="background:#ffe3ec"></i>limite do dia</span><span><i style="background:#f2a0bf"></i>você</span></div><p class="mini" style="margin:6px 0 0">O limite cai a cada semana até zerar. Referência da OMS: açúcares livres abaixo de 10% da energia do dia (cerca de 50 g numa dieta de 2.000 kcal), e o ideal é abaixo de 5%.</p>${srcHTML(['W'])}</div>`;
 }
@@ -1849,6 +1850,8 @@ function sodIdeasHTML(day,mn){
   <div class="chips sgs">${MEALS.map(x=>`<button data-act="sugslot" data-v="${x[0]}" class="${x[0]===sl?'on':''}">${x[1]} ${({cafe:'Café',lm:'Lanche manhã',alm:'Almoço',lt:'Lanche tarde',jan:'Jantar',cei:'Ceia'})[x[0]]}</button>`).join('')}</div>
   ${(SUGS[sl]||[]).map((sg,i)=>sugBox(sg[0],sg[1],sl,i,'na','sgn')).join('')}</div>`;
 }
+const VDT=['Bebe um copo de água e espera 10 minutos 💧','Que tal uma fruta? Manga, banana ou caju adoçam 🥭','Respira fundo e dá uma volta rapidinha 🚶‍♀️','Escova os dentes, ajuda a vontade a passar 🪥','Manda mensagem pras amigas pedindo força 💬','Tá com fome? Talvez seja hora de comer de verdade 🍳'];let vdMsg='';
+function vdHTML(){const n=(rec(TODAY).vd)||0;return `<div class="vdbox"><button class="vdbtn" data-act="vdoce"><span>🍭</span>Estou com vontade de doce agora</button><p class="mini vdn">${n?`Hoje você sentiu vontade <b>${n} ${n===1?'vez':'vezes'}</b>. No fim do dia isso aparece na comunidade.`:'Toque cada vez que bater a vontade. No fim do dia o total aparece na comunidade.'}</p>${vdMsg?`<p class="vdmsg">${esc(vdMsg)}</p>`:''}</div>`}
 function sweetIdeasHTML(){
   foodLoad();const sl=['lm','lt','cei'].includes(nextSlot())?nextSlot():'lt';
   const tips=[['💧','Beba um copo de água e espere 10 minutos','muitas vezes a vontade passa'],['🥭','Coma uma fruta','manga, banana, caju ou umbu adoçam e trazem fibra junto'],['🍳','Proteína no café da manhã','ovo, iogurte ou queijo ajudam a segurar a vontade mais tarde'],['⏰','Não pule refeições','fome forte puxa a vontade de doce'],['😴','Durma bem','noites curtas aumentam a vontade de açúcar'],['🙈','Doce fora de vista','é mais fácil resistir ao que não fica à mão']];
@@ -2726,6 +2729,8 @@ function comAuto(){
   if(typeof r.sweets==='number'){const ms=mealSw(TODAY),sid=pid+'_'+TODAY+'_sw',so=CM.cposts[sid];
     if(r.sweets===0||r.sweets>ms)(so&&so.del?(k,o)=>comPut('cposts',sid,Object.assign({id:sid,u:pid,ts:Date.now(),d:TODAY},o)):U)('sw',{tp:'vit',ty:'reg',ic:'🍬',ti:'os doces',tx:r.sweets===0?'Zero doces hoje 🎉':r.sweets+(r.sweets===1?' doce':' doces')+' hoje'+(ms?' (contando '+ms+' das refeições)':'')});
     else if(so&&!so.del&&so.u===pid)comPut('cposts',sid,Object.assign({},so,{del:1}))}
+  if(r.vd>0){const vid=pid+'_'+TODAY+'_vd',vo=CM.cposts[vid],tx='Sentiu vontade de doce '+r.vd+(r.vd===1?' vez':' vezes')+' hoje';
+    if(!vo||vo.tx!==tx){const rv=new Date();rv.setHours(21,0,0,0);comPut('cposts',vid,{id:vid,u:pid,ts:rv.getTime(),rv:rv.getTime(),d:TODAY,tp:'vit',ty:'reg',ic:'🍭',ti:'a vontade de doce',tx})}}
   const hm=[3,7,14,21,30].filter(m=>stat(mine).streak>=m).pop();
   if(hm)comPost(pid+'_streak_'+hm,{tp:'vit',ty:'streak',ic:'🔥',ti:hm+' dias seguidos',tx:'Sequência de '+hm+' dias com a meta cumprida!'});
 }
@@ -2759,7 +2764,7 @@ function postHTML(p){
   const rs=Object.values(CM.creact).filter(x=>x.p===p.id&&x.e),cs=Object.entries(CM.ccom).filter(([k,x])=>x.p===p.id&&!x.del).map(([k,x])=>Object.assign({k},x)).sort((a,b)=>a.ts-b.ts),open=!!comOpen[p.id],mine_=p.u===pid;
   const tags=p.fn&&p.fn.length?p.fn.map(n=>`<i class="ctg">${esc(n)}</i>`).join(''):(p.tg||[]).map(t=>{const m=MTAG.find(x=>x[0]===t);return m?`<i class="ctg">${m[1]} ${m[2]}</i>`:''}).join('');
   const img=p.im&&/^data:image\/jpeg;base64,/.test(p.im)?`<img class="cim" src="${p.im}" alt="">`:'';
-  const big=p.ty==='meta'||p.ty==='streak'||p.ty==='win'||p.ty==='reg',RT={'o humor':['Como estou hoje','hum'],'o check-in':['Check-in do dia','chk'],'o sono':['Noite de sono','sl'],'os doces':['Doces de hoje','sw']},rt=RT[p.ti]||[p.ti,'x'];
+  const big=p.ty==='meta'||p.ty==='streak'||p.ty==='win'||p.ty==='reg',RT={'o humor':['Como estou hoje','hum'],'o check-in':['Check-in do dia','chk'],'o sono':['Noite de sono','sl'],'os doces':['Doces de hoje','sw'],'a vontade de doce':['Vontade de doce do dia','vd']},rt=RT[p.ti]||[p.ti,'x'];
   const verb=p.ty==='care'?`mandou um carinho para ${esc((PROFILES.find(x=>x.id===p.to)||{name:'uma amiga'}).name)} 🫶`:p.ty==='meal'?`registrou ${esc((p.ti||'a refeição').toLowerCase())} ${esc(p.ic||'🍽️')}`:p.ty==='reg'?`registrou ${esc(p.ti||'algo')} ${esc(p.ic||'✨')}`:p.ty==='meta'?'bateu uma meta 🎯':p.ty==='streak'?'está pegando fogo 🔥':p.ty==='win'?'ganhou a semana 👑':'';
   const tg_=ctg(p.tp||(p.ty==='meal'?'ref':'')),tagp=tg_?`<span class="ctagp">${tg_[1]} ${tg_[2]}</span>`:'';
   const body=((verb||tagp)&&p.ty!=='meal'?`<div class="twv">${verb?`<span>${verb}</span>`:''}${tagp}</div>`:'')+(p.ty==='meal'?mealCardHTML(p):big?`<div class="twq t-${p.ty}${p.ty==='reg'?' r-'+rt[1]:''}"><span class="cbi">${esc(p.ic||'⭐')}</span><div><b>${esc(p.ty==='reg'?rt[0]:(p.ti||''))}</b><p>${esc(p.tx||'')}</p></div></div>`:`${p.tx?`<p class="twt">${esc(p.tx)}</p>`:''}${tags?`<div class="ctgs">${tags}</div>`:''}${img}`);
@@ -2878,7 +2883,7 @@ function careSend(to,i){const m=CARE[i];if(!m||!mine)return;const id=pid+'_care_
 const cyShield=id=>{const c=cyOf(players[id],TODAY);return c==='t'||c==='m'?' <span class="gsh" title="Em TPM ou menstruada">🛡️</span>':''};
 function communityHTML(){
   comMark();
-  const posts=Object.values(CM.cposts).filter(p=>!p.del&&PROFILES.some(x=>x.id===p.u)&&(!comFilter||(p.tp||(p.ty==='meal'?'ref':''))===comFilter)).sort((a,b)=>b.ts-a.ts).slice(0,40),on=mine&&mine.cshare!==false;
+  const posts=Object.values(CM.cposts).filter(p=>!p.del&&!(p.rv&&p.rv>Date.now())&&PROFILES.some(x=>x.id===p.u)&&(!comFilter||(p.tp||(p.ty==='meal'?'ref':''))===comFilter)).sort((a,b)=>b.ts-a.ts).slice(0,40),on=mine&&mine.cshare!==false;
   return `${groupMoonHTML()}<div class="cflt"><button class="cqk ${comFilter?'':'on'}" data-act="cfilt" data-v="">Tudo</button>${CTG.map(x=>`<button class="cqk ${comFilter===x[0]?'on':''}" data-act="cfilt" data-v="${x[0]}">${x[1]} ${x[2]}</button>`).join('')}</div><div class="row sp" style="margin:2px 2px 10px">${(()=>{const n=nUnread();return `<button class="cbell" data-act="nopen">🔔 Avisos${n?`<b>${n>9?'9+':n}</b>`:''}</button>`})()}<button class="cshr ${on?'on':''}" data-act="cshare">${on?'🔔 Automático: ligado':'🔕 Automático: desligado'}</button></div>
   <div class="twf r">${posts.length?posts.map(postHTML).join(''):`<div class="cemp"><div class="cei">💬</div><b>Ainda está quietinho por aqui</b><p>Toque em Postar para escrever o que está pensando. Refeições e metas também aparecem aqui sozinhas.</p></div>`}</div>
   <p class="mini" style="text-align:center;margin:14px 0 0">Peso e fotos do corpo nunca vão para a comunidade. O ciclo só aparece na Lua do grupo para quem escolheu compartilhar.</p>
@@ -3071,6 +3076,7 @@ document.addEventListener('click',e=>{
   if(act==='wtstep'){const W=body.weights=body.weights||{},ks=Object.keys(W).sort(),pk=[...ks].reverse().find(k=>k<cur),b0=wtD!=null?wtD:W[cur]!=null?W[cur]:pk?W[pk]:(body.initial&&body.initial.weight)||65;wtD=Math.max(35,Math.min(150,Math.round((+b0+ +a.dataset.d)*10)/10));render();return}
   if(act==='wtsave'){const W=body.weights=body.weights||{},ks=Object.keys(W).sort(),pk=[...ks].reverse().find(k=>k<cur),v=wtD!=null?wtD:W[cur]!=null?W[cur]:pk?W[pk]:(body.initial&&body.initial.weight)||65;W[cur]=v;wtD=null;queueBody();render();return}
   if(act==='wtdel'){if(body.weights)delete body.weights[cur];wtD=null;queueBody();render();return}
+  if(act==='vdoce'){const n=((rec(TODAY).vd)||0)+1;setRec(TODAY,{vd:n});vdMsg='Anotado! '+VDT[(n-1)%VDT.length];render();return}
   if(act==='cnt'){const r0=rec(cur),o=f==='sugL'?sugMap(r0):Object.assign({},r0.sodL||{});o[v]=Math.max(0,(o[v]||0)+ +a.dataset.d);if(!o[v])delete o[v];const patch={[f]:o};if(f==='sugL')patch.sweets=sumO(o);setRec(cur,patch);render();return}
   if(act==='teasel'){teaSel=v;render();window.scrollTo(0,0);return}
   if(act==='teadone'){const o=bd('tea'),l=o[cur]||[],i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);o[cur]=l;queueBody();render();return}
