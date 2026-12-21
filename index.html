@@ -2804,7 +2804,7 @@ const CARE=['tô contigo 🫶','bora um chá? 🍵','manda foto do lanche 🍌',
 let careOpen=null,cyPubT=0;
 function cyCode(ph,lv){if(!ph)return '.';const p=ph.ph;if(lv==='tpm')return p==='men'?'m':p==='tpm'?'t':'.';return p==='men'?'m':p==='fol'?'f':(p==='fer'||p==='ovu')?'c':p==='tpm'?'t':'l'}
 function cyPublish(){
-  try{if(!mine||!bodyLoaded)return;const lv=body.cySh||'off';
+  try{if(!mine||!bodyLoaded)return;const lv=body.cySh||'fase';
     if(lv==='off'||!cyStarts().length){if(mine.cyp){delete mine.cyp;queueSave()}return}
     const d0=addD(TODAY,-30);let str='';for(let i=0;i<=60;i++)str+=cyCode(cyPhase(addD(d0,i)),lv);
     const ph=cyPhase(TODAY),o={lv,d0,s:str,n:lv==='fase'&&ph?ph.n:0,len:lv==='fase'&&ph?ph.len:0};
@@ -2814,8 +2814,8 @@ function cyPublish(){
 function cyOf(q,k){const c=q&&q.cyp;if(!c||!c.s)return null;const i=diff(k,c.d0);if(i<0||i>=c.s.length)return null;const x=c.s[i];return x==='.'?null:x}
 function cyDayIn(q,k){const c=cyOf(q,k);if(!c)return 0;let n=1;while(n<10&&cyOf(q,addD(k,-n))===c)n++;let m=0;while(m<10&&cyOf(q,addD(k,m+1))===c)m++;return [n,n+m]}
 function cyShareHTML(){
-  const lv=body.cySh||'off',O=[['off','🔒 Não compartilhar','seu ciclo fica só com você'],['tpm','🫧 Só TPM e menstruação','as amigas veem só quando você estiver nesses dias'],['fase','🌙 Fase do ciclo','energia alta, meio do ciclo, desacelerando, TPM e menstruação']];
-  return `<div class="card wcard"><h2>Compartilhar com o grupo</h2><p class="mini" style="margin:2px 0 10px">Você escolhe o que as amigas veem na Lua do grupo. Ovulação, janela fértil, datas e sintomas nunca são mostrados.</p>${O.map(o=>`<button class="cysh ${lv===o[0]?'on':''}" data-act="cysh" data-v="${o[0]}" aria-pressed="${lv===o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>`;
+  const lv=body.cySh||'fase',O=[['off','🔒 Não compartilhar','seu ciclo fica só com você'],['tpm','🫧 Só TPM e menstruação','as amigas veem só quando você estiver nesses dias'],['fase','🌙 Fase do ciclo','energia alta, meio do ciclo, desacelerando, TPM e menstruação']];
+  return `<div class="card wcard"><h2>Compartilhar com o grupo</h2><p class="mini" style="margin:2px 0 10px">Assim que você registra o ciclo, a fase aparece sozinha na Lua do grupo. Se preferir, mude aqui o que as amigas veem. Ovulação, janela fértil, datas e sintomas nunca são mostrados.</p>${O.map(o=>`<button class="cysh ${lv===o[0]?'on':''}" data-act="cysh" data-v="${o[0]}" aria-pressed="${lv===o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>`;
 }
 const CYMOOD={m:'cozy',f:'strong',c:'diva',l:'calm',t:'tpm'};
 function cyAv(id,size,c){const q=players[id];if(c&&q&&avType(q)==='mascot')return `<div class="av mav" style="width:${size}px;height:${size}px">${mascotSVG(q.mascot,CYMOOD[c]||'happy')}</div>`;return avatar(id,size)}
