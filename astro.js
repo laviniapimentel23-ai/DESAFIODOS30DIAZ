@@ -126,7 +126,7 @@ const st=document.createElement('style');st.textContent=`
 @keyframes astw{50%{opacity:.15}}
 .ab3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.ab3 div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:10px 6px;text-align:center}
 .ab3 small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#b9b0ea;font-weight:800}.ab3 b{display:block;font-size:26px;line-height:1.2;color:#fff}.ab3 span{display:block;font-weight:800;font-size:14px;color:#fff}
-.awh{display:block;margin:6px auto 0;max-width:330px;width:100%}
+.awbox{margin:8px -4px 0;border-radius:24px;padding:14px 10px 12px;background:radial-gradient(120% 90% at 50% 0%,#2c2560 0%,#17142e 70%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}.awh{display:block;margin:0 auto;max-width:360px;width:100%}.awlg{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:11.5px;color:#c9c2ee}.awlg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .ahz{display:grid;gap:10px}.ahz .ait{display:flex;gap:10px;align-items:flex-start;background:#f6f4ff;border-radius:16px;padding:10px 12px}.ahz .ait span{font-size:20px;line-height:1.2;flex:none;width:26px;text-align:center}.ahz .ait p{margin:0;font-size:14px;line-height:1.4;color:#2b2945}
 .adt{font:italic 400 30px/1.1 'Instrument Serif',serif;color:#1d1a3a;margin:6px 0 12px}
 .acon{background:linear-gradient(135deg,#efe9ff,#ffe9f3);border-radius:18px;padding:12px 14px}.acon small,.abc small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b55e0}.acon p{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.35;color:#1d1a3a}
@@ -147,7 +147,7 @@ const st=document.createElement('style');st.textContent=`
 .afm label{display:block;font-size:12.5px;font-weight:800;color:#4b4866;margin:12px 0 5px}.afm input[type=date],.afm input[type=time],.afm input[type=text]{width:100%;box-sizing:border-box}
 .acs{display:grid;gap:6px;margin-top:8px}.acs button{text-align:left;justify-content:flex-start}.acs button.on{outline:2px solid #6b55e0}
 .anote{font-size:12px;color:#6d6a86;line-height:1.4;margin:10px 0 0}
-.aelm{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:8px 0 4px}.aelm i{display:block;height:100%}
+.aelm{display:flex;gap:3px;height:12px;margin:14px 0 6px}.aelm i{display:block;height:100%;border-radius:99px;min-width:6px}
 .aelk{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#5c5a7a}.aelk span b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 `;document.head.appendChild(st);
 const E=s=>esc(s);
@@ -163,15 +163,23 @@ function formHTML(){const a=body.astro||{},nt=S.nt!=null?S.nt:!!a.nt,pk=S.pick||
  ${pk?`<p class="mini" style="margin:8px 0 0">Cidade escolhida: <b>${E(pk.c)}</b></p>`:''}
  <div class="two" style="margin-top:14px">${a.d?'<button data-act="ascancel">Cancelar</button>':''}<button class="main" data-act="assave" style="margin:0">Ver meu mapa</button></div>
  <p class="anote">A hora define o ascendente e as casas. Se não souber, o app usa meio-dia e mostra o mapa sem ascendente.</p></div>`}
-function wheel(c){const R=150,cx=160,cy=160,base=c.an?c.an.asc:c.ref*30,ang=l=>(180+(N360(l)-base))*RAD,P=(r,l)=>[cx+r*Math.cos(ang(l)),cy-r*Math.sin(ang(l))];let s='';
- for(let i=0;i<12;i++){const a0=i*30,a1=a0+30,[x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(R-30,a1),[x3,y3]=P(R-30,a0);
-  s+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${R-30} ${R-30} 0 0 1 ${x3} ${y3}Z" fill="${ELC[SG[i][3]]}" fill-opacity=".35" stroke="#fff" stroke-width="1.5"/>`;
-  const[tx,ty]=P(R-15,a0+15);s+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="15" fill="#2b2945">${SG[i][2]}&#xFE0E;</text>`}
- s+=`<circle cx="${cx}" cy="${cy}" r="${R-30}" fill="#fbfaff" stroke="#e4e0f5"/><circle cx="${cx}" cy="${cy}" r="${R-78}" fill="none" stroke="#ece9f8"/>`;
- if(c.an){[[c.an.asc,'ASC'],[c.an.mc,'MC']].forEach(([l,t])=>{const[x0,y0]=P(R-30,l),[x1,y1]=P(R-78,l),[tx,ty]=P(R-86,l);s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#6b55e0" stroke-width="2"/><text x="${tx}" y="${ty}" font-size="9" font-weight="800" fill="#6b55e0" text-anchor="middle" dominant-baseline="central">${t}</text>`})}
- const L=PL.map(([b,n,g])=>({b,g,l:c.p[b].lon})).sort((a,b)=>a.l-b.l),pos=[];L.forEach(o=>{let l=o.l;pos.forEach(q=>{if(Math.abs(((l-q+540)%360)-180)<8)l=q+8});pos.push(l);o.d=l});
- L.forEach(o=>{const[x,y]=P(R-48,o.d),[px,py]=P(R-31,o.l);s+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="#c9c2ee" stroke-width="1"/><circle cx="${x}" cy="${y}" r="11" fill="#fff" stroke="#d9d3f3"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="13" fill="#1d1a3a">${o.g}&#xFE0E;</text>`});
- return `<svg class="awh" viewBox="0 0 320 320" role="img" aria-label="Roda do mapa astral">${s}</svg>`}
+function wheel(c){const cx=170,cy=170,R=160,Rz=128,Ri=118,Rp=96,Ra=66,base=c.an?c.an.asc:c.ref*30,ang=l=>(180+(N360(l)-base))*RAD,P=(r,l)=>[+(cx+r*Math.cos(ang(l))).toFixed(2),+(cy-r*Math.sin(ang(l))).toFixed(2)];
+ const EC={fogo:'#ffb08a',terra:'#b9dc8a',ar:'#9fd6ff',água:'#c3b5ff'};let s=`<defs><radialGradient id="awbg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#3b3175"/><stop offset=".65" stop-color="#211c45"/><stop offset="1" stop-color="#141226"/></radialGradient><filter id="awgl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+ s+=`<circle cx="${cx}" cy="${cy}" r="${R+8}" fill="url(#awbg)"/>`;for(let i=0;i<26;i++){const a=i*137.5*RAD,r=20+((i*53)%140);s+=`<circle cx="${(cx+r*Math.cos(a)).toFixed(1)}" cy="${(cy+r*Math.sin(a)).toFixed(1)}" r="${i%4?.6:1}" fill="#fff" opacity="${.25+(i%3)*.15}"/>`}
+ for(let i=0;i<12;i++){const a0=i*30,a1=a0+30,[x0,y0]=P(R,a0),[x1,y1]=P(R,a1),[x2,y2]=P(Rz,a1),[x3,y3]=P(Rz,a0),col=EC[SG[i][3]];
+  s+=`<path d="M${x0} ${y0}A${R} ${R} 0 0 0 ${x1} ${y1}L${x2} ${y2}A${Rz} ${Rz} 0 0 1 ${x3} ${y3}Z" fill="${col}" fill-opacity=".16" stroke="rgba(255,255,255,.22)" stroke-width="1"/>`;
+  const[tx,ty]=P((R+Rz)/2,a0+15);s+=`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="17" fill="${col}">${SG[i][2]}&#xFE0E;</text>`}
+ for(let d=0;d<360;d+=5){const[x0,y0]=P(Rz,d),[x1,y1]=P(Rz-(d%10?4:7),d);s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="rgba(255,255,255,${d%30?.35:.6})" stroke-width="${d%30?.7:1.2}"/>`}
+ s+=`<circle cx="${cx}" cy="${cy}" r="${Rz}" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/><circle cx="${cx}" cy="${cy}" r="${Ra}" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.28)" stroke-width="1"/>`;
+ for(let h=0;h<12;h++){const cs=(c.ref+h)*30,[x0,y0]=P(Rz-8,cs),[x1,y1]=P(Ra,cs),[nx,ny]=P(Ra+9,cs+15);s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="rgba(255,255,255,.12)" stroke-width="1"/><text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="700" fill="rgba(255,255,255,.45)">${h+1}</text>`}
+ const B=PL.map(([b,n,g])=>({b,g,l:c.p[b].lon}));
+ for(let a=0;a<B.length;a++)for(let b=a+1;b<B.length;b++){const x=sepOf(B[a].l,B[b].l);let k=null;[[60,4,'h'],[90,6,'t'],[120,6,'h'],[180,7,'t']].forEach(([g,o,t])=>{if(Math.abs(x-g)<=o)k=t});if(!k)continue;
+  const[x0,y0]=P(Ra,B[a].l),[x1,y1]=P(Ra,B[b].l);s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="${k==='h'?'#7fd4ff':'#ff86b0'}" stroke-width="1.2" opacity=".75"/>`}
+ if(c.an){[[c.an.asc,'ASC'],[c.an.mc,'MC'],[c.an.asc+180,'DSC'],[c.an.mc+180,'FC']].forEach(([l,t],i)=>{const[x0,y0]=P(R+4,l),[x1,y1]=P(Ra,l),[tx,ty]=P(R+16,l);s+=`<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#f2c86b" stroke-width="${i<2?2:1}" opacity="${i<2?1:.55}"/>`+(i<2?`<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="800" fill="#f2c86b">${t}</text>`:'')})}
+ const L=B.slice().sort((a,b)=>a.l-b.l);L.forEach((o,i)=>{o.d=o.l});for(let k=0;k<3;k++)for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length],d=N360(b.d-a.d);if(d<11){const m=(11-d)/2;a.d-=m;b.d+=m}}
+ L.forEach(o=>{const[x,y]=P(Rp,o.d),[px,py]=P(Rz-1,o.l),[qx,qy]=P(Rp+13,o.d);s+=`<circle cx="${px}" cy="${py}" r="2.4" fill="#f2c86b"/><line x1="${px}" y1="${py}" x2="${qx}" y2="${qy}" stroke="rgba(242,200,107,.55)" stroke-width="1"/><circle cx="${x}" cy="${y}" r="12.5" fill="#fff" filter="url(#awgl)" opacity=".95"/><text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-size="14" fill="#241f4a">${o.g}&#xFE0E;</text>`});
+ const sS=SG[c.p.Sun.s];s+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="22" fill="#f2c86b" opacity=".9">✦</text><text x="${cx}" y="${cy+14}" text-anchor="middle" font-size="9" font-weight="700" letter-spacing="1.5" fill="rgba(255,255,255,.6)">${E(sS[1].toUpperCase())}</text>`;
+ return `<div class="awbox"><svg class="awh" viewBox="-26 -22 392 384" role="img" aria-label="Roda do mapa astral">${s}</svg><div class="awlg"><span><i style="background:#7fd4ff"></i>harmonia</span><span><i style="background:#ff86b0"></i>tensão</span><span><i style="background:#f2c86b"></i>ascendente e meio do céu</span></div></div>`}
 const dots=n=>'●'.repeat(n)+'○'.repeat(5-n);
 const PH=p=>p<22.5?['🌑','Lua nova']:p<67.5?['🌒','Lua crescente']:p<112.5?['🌓','Quarto crescente']:p<157.5?['🌔','Crescente gibosa']:p<202.5?['🌕','Lua cheia']:p<247.5?['🌖','Minguante gibosa']:p<292.5?['🌗','Quarto minguante']:p<337.5?['🌘','Lua minguante']:['🌑','Lua nova'];
 window.astroHTML=function(){
