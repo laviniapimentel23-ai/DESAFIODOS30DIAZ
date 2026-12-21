@@ -2726,7 +2726,7 @@ function comAuto(){
 }
 function comThumb(fid){return new Promise(res=>{const p=PH.find(x=>x.id===fid);if(!p||!p.u)return res('');const im=new Image();im.onload=()=>{try{const M=420,sc=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.6))}catch(e){res('')}};im.onerror=()=>res('');im.src=p.u})}
 async function comMeal(day,e){
-  try{if(day!==TODAY||!mine||mine.cshare===false||!e)return;const id=pid+'_'+day+'_m_'+e.t,old=CM.cposts[id];if(old&&old.del)return;
+  try{if(day!==TODAY||!mine||mine.cshare===false||!e)return;const id=pid+'_'+day+'_m_'+e.t,o0=CM.cposts[id],old=o0&&!o0.del?o0:null;
     const ph=PH.filter(x=>x.p===pid&&x.d===day&&x.s===e.t).sort((a,b)=>b.t-a.t)[0],im=ph?await comThumb(ph.id):(old&&old.im)||'',m=MEALS.find(x=>x[0]===e.t)||['','🍽️','Refeição'];
     comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),fn:(e.it||[]).map(o=>o.n).filter(Boolean).slice(0,8),im,sl:e.t,sc:typeof eScore==='function'?eScore(e):null,na:e.na!=null?e.na:null,h:e.h||'',fs:(e.fs||[]).slice(0,4),wy:(e.wy||[]).slice(0,8)});
     if(rview==='com'&&tab==='rank'&&!typing())render()}catch(err){}
