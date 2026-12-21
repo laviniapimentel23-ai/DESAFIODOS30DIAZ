@@ -2809,8 +2809,9 @@ const CARE=['tô contigo 🫶','bora um chá? 🍵','manda foto do lanche 🍌',
 let careOpen=null,cyPubT=0;
 function cyCode(ph,lv){if(!ph)return '.';const p=ph.ph;if(lv==='tpm')return p==='men'?'m':p==='tpm'?'t':'.';return p==='men'?'m':p==='fol'?'f':(p==='fer'||p==='ovu')?'c':p==='tpm'?'t':'l'}
 function cyPublish(){
-  try{if(!mine||!bodyLoaded)return;const lv=body.cySh||'fase';
-    if(lv==='off'||!cyStarts().length){if(mine.cyp){delete mine.cyp;queueSave()}return}
+  try{if(!mine||!bodyLoaded)return;const lv='fase';
+    if(!(body.cyc&&body.cyc.d&&Object.keys(body.cyc.d).length))return;
+    if(!cyStarts().length){if(mine.cyp){delete mine.cyp;queueSave()}return}
     const d0=addD(TODAY,-30);let str='';for(let i=0;i<=60;i++)str+=cyCode(cyPhase(addD(d0,i)),lv);
     const ph=cyPhase(TODAY),o={lv,d0,s:str,n:lv==='fase'&&ph?ph.n:0,len:lv==='fase'&&ph?ph.len:0};
     if(JSON.stringify(mine.cyp||{})!==JSON.stringify(o)){mine.cyp=o;queueSave()}
@@ -2819,8 +2820,7 @@ function cyPublish(){
 function cyOf(q,k){const c=q&&q.cyp;if(!c||!c.s)return null;const i=diff(k,c.d0);if(i<0||i>=c.s.length)return null;const x=c.s[i];return x==='.'?null:x}
 function cyDayIn(q,k){const c=cyOf(q,k);if(!c)return 0;let n=1;while(n<10&&cyOf(q,addD(k,-n))===c)n++;let m=0;while(m<10&&cyOf(q,addD(k,m+1))===c)m++;return [n,n+m]}
 function cyShareHTML(){
-  const lv=body.cySh||'fase',O=[['off','🔒 Não compartilhar','seu ciclo fica só com você'],['tpm','🫧 Só TPM e menstruação','as amigas veem só quando você estiver nesses dias'],['fase','🌙 Fase do ciclo','energia alta, meio do ciclo, desacelerando, TPM e menstruação']];
-  return `<div class="card wcard"><h2>Compartilhar com o grupo</h2><p class="mini" style="margin:2px 0 10px">Assim que você registra o ciclo, a fase aparece sozinha na Lua do grupo. Se preferir, mude aqui o que as amigas veem. Ovulação, janela fértil, datas e sintomas nunca são mostrados.</p>${O.map(o=>`<button class="cysh ${lv===o[0]?'on':''}" data-act="cysh" data-v="${o[0]}" aria-pressed="${lv===o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('')}</div>`;
+  return `<div class="card wcard"><h2>🌙 Lua do grupo</h2><p class="mini" style="margin:2px 0 0">A fase do seu ciclo aparece na Lua do grupo para as amigas: energia alta, meio do ciclo, desacelerando, TPM e menstruação. Ovulação, janela fértil, datas e sintomas nunca são mostrados.</p></div>`;
 }
 const CYMOOD={m:'cozy',f:'strong',c:'diva',l:'calm',t:'tpm'};
 function cyAv(id,size,c){const q=players[id];if(c&&q&&avType(q)==='mascot')return `<div class="av mav" style="width:${size}px;height:${size}px">${mascotSVG(q.mascot,CYMOOD[c]||'happy')}</div>`;return avatar(id,size)}
@@ -2832,7 +2832,7 @@ function groupMoonHTML(){
   const ppl=PROFILES.map(p=>({p,q:players[p.id]})).filter(x=>x.q&&x.q.start),sh=ppl.filter(x=>x.q.cyp&&x.q.cyp.s);
   const meOff=!(mine&&mine.cyp);
   const shareBtn=t=>`<button class="gmb" data-act="goper">${t}</button>`;
-  if(!sh.length)return `<div class="gmo"><div class="gmtop"><b class="gmh">Lua do grupo</b></div><p class="gmp">Quando as amigas escolherem compartilhar o ciclo, cada uma aparece aqui na sua fase, com espaço pra mandar carinho nos dias difíceis.</p>${meOff?shareBtn('Escolher o que compartilhar'):''}</div>`;
+  if(!sh.length)return `<div class="gmo"><div class="gmtop"><b class="gmh">Lua do grupo</b></div><p class="gmp">Quando as amigas escolherem compartilhar o ciclo, cada uma aparece aqui na sua fase, com espaço pra mandar carinho nos dias difíceis.</p>${meOff?shareBtn('Registrar meu ciclo'):''}</div>`;
   const cx=150,cy=150,R=112,ang=d=>-Math.PI/2+d/28*2*Math.PI,P=(d,r)=>{const a=ang(d);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},f1=n=>n.toFixed(1);
   const GG={m:['#FFC2D2','#FF7E9F'],f:['#B5F2D2','#52D39A'],c:['#FFEDB3','#FFC94A'],l:['#E2D7FF','#A68BFF'],t:['#C9E8FF','#6DB5F5']};
   let defs=`<radialGradient id="gmMoon" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FBF6FF"/><stop offset="1" stop-color="#E9DEFF"/></radialGradient><radialGradient id="gmGlow"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="gmSh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#5b3fa0" flood-opacity=".22"/></filter>`;
