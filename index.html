@@ -2820,6 +2820,9 @@ function cyShareHTML(){
 const CYMOOD={m:'cozy',f:'strong',c:'diva',l:'calm',t:'tpm'};
 function cyAv(id,size,c){const q=players[id];if(c&&q&&avType(q)==='mascot')return `<div class="av mav" style="width:${size}px;height:${size}px">${mascotSVG(q.mascot,CYMOOD[c]||'happy')}</div>`;return avatar(id,size)}
 const GCYS={m:['#FFE3EA','#A8274B'],f:['#DDF6E8','#1B6E46'],c:['#FFF2C9','#7A5800'],l:['#EEE8FF','#5236B8'],t:['#E1F0FF','#1D5A92']};
+function realMoon(d){d=d||new Date();const syn=29.530588853,ref=Date.UTC(2000,0,6,18,14),age=(((d.getTime()-ref)/864e5)%syn+syn)%syn,f=age/syn,ill=(1-Math.cos(2*Math.PI*f))/2;
+  const n=age<1.85||age>27.68?'Lua nova':age<5.54?'Crescente':age<9.23?'Quarto crescente':age<12.92?'Crescente gibosa':age<16.61?'Lua cheia':age<20.30?'Minguante gibosa':age<23.99?'Quarto minguante':'Minguante';
+  const e=age<1.85||age>27.68?'🌑':age<5.54?'🌒':age<9.23?'🌓':age<12.92?'🌔':age<16.61?'🌕':age<20.30?'🌖':age<23.99?'🌗':'🌘';return{age,f,ill,n,e}}
 function groupMoonHTML(){
   const ppl=PROFILES.map(p=>({p,q:players[p.id]})).filter(x=>x.q&&x.q.start),sh=ppl.filter(x=>x.q.cyp&&x.q.cyp.s);
   const meOff=!(mine&&mine.cyp);
@@ -2844,7 +2847,9 @@ function groupMoonHTML(){
     return `<g filter="url(#gmSh)"><circle cx="${f1(px)}" cy="${f1(py)}" r="15" fill="url(#gmA${x.p.id})" stroke="#fff" stroke-width="3"/></g><text x="${f1(px)}" y="${f1(py+4.6)}" text-anchor="middle" font-weight="700" font-size="13" fill="#fff">${esc(x.p.name[0])}</text>`}).join('');
   const tpm=today.filter(x=>x.c==='t').length,men=today.filter(x=>x.c==='m').length;
   const sum=tpm?[tpm+' na TPM',men?'e '+men+(men>1?' menstruadas':' menstruada'):'hoje']:men?[men+(men>1?' menstruadas':' menstruada'),'hoje']:today.length?['Tudo calmo','hoje']:['Sem fases','hoje'];
-  const moon=`<circle cx="${cx}" cy="${cy-14}" r="62" fill="url(#gmGlow)"/><circle cx="${cx}" cy="${cy-16}" r="30" fill="url(#gmMoon)" filter="url(#gmSh)"/><circle cx="${cx-9}" cy="${cy-24}" r="5" fill="#E7DCFA" opacity=".7"/><circle cx="${cx+10}" cy="${cy-9}" r="3.5" fill="#E7DCFA" opacity=".6"/><circle cx="${cx+7}" cy="${cy-28}" r="2.2" fill="#E7DCFA" opacity=".6"/>`;
+  const RM=realMoon(),mx=cx,my=cy-16,mr=30,th=2*Math.PI*RM.f,rx=f1(mr*Math.abs(Math.cos(th))),wax=RM.f<.5,cr=Math.cos(th)>0;
+  const lit=RM.ill<.02?'':RM.ill>.98?`<circle cx="${mx}" cy="${my}" r="${mr}" fill="url(#gmMoon)"/>`:`<path d="M${mx} ${my-mr}A${mr} ${mr} 0 0 ${wax?0:1} ${mx} ${my+mr}A${rx} ${mr} 0 0 ${wax?(cr?1:0):(cr?0:1)} ${mx} ${my-mr}Z" fill="url(#gmMoon)"/>`;
+  const moon=`<circle cx="${cx}" cy="${cy-14}" r="62" fill="url(#gmGlow)"/><g filter="url(#gmSh)"><title>Lua de hoje no céu: ${RM.n} (${Math.round(RM.ill*100)}% iluminada)</title><circle cx="${mx}" cy="${my}" r="${mr}" fill="#A898D4"/>${lit}</g><circle cx="${mx-9}" cy="${my-8}" r="5" fill="#B9ABDD" opacity=".35"/><circle cx="${mx+10}" cy="${my+7}" r="3.5" fill="#B9ABDD" opacity=".3"/><circle cx="${mx+7}" cy="${my-12}" r="2.2" fill="#B9ABDD" opacity=".3"/>`;
   const svg=`<svg class="gmsv" viewBox="-6 -6 312 312" role="img" aria-label="Fases do ciclo das amigas: ${esc(sum.join(' '))}"><defs>${defs}</defs>${ticks}${arcs}${labels}${moon}<text x="${cx}" y="${cy+42}" text-anchor="middle" font-family="'Instrument Serif',Georgia,serif" font-style="italic" font-size="24" fill="#2b2246">${sum[0]}</text><text x="${cx}" y="${cy+60}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#7a7194">${sum[1]}</text>${dots}</svg>`;
   const groups={};today.forEach(x=>{(groups[x.c]=groups[x.c]||[]).push(x)});
   const nn=x=>x.p.id===pid?'Você':x.p.name,nm=a=>{a=a.slice().sort((x,y)=>(y.p.id===pid)-(x.p.id===pid));return a.length>1?a.slice(0,-1).map(nn).join(', ')+' e '+nn(a[a.length-1]):nn(a[0])};
@@ -2856,7 +2861,7 @@ function groupMoonHTML(){
   const nx=[];sh.forEach(x=>{if(x.p.id===pid)return;for(let i=1;i<=7;i++){const k=addD(TODAY,i);if(cyOf(x.q,k)==='t'&&cyOf(x.q,addD(k,-1))!=='t'){nx.push(x);break}}});
   if(nx.length)notes.push(['🔮',`<b>${esc(nm(nx))}</b> ${nx.length>1?'entram':'entra'} na TPM nos próximos dias. Combinem uma noite de conforto com um doce sem açúcar.`]);
   return `<div class="gmo"><div class="gmtop"><b class="gmh">Lua do grupo</b><span class="gms">${sh.length} de ${ppl.length} compartilham</span></div>
-  <div class="gmhero">${svg}</div>
+  <div class="gmhero">${svg}</div><p class="gms" style="text-align:center;margin:-4px 0 8px">${realMoon().e} Lua de hoje no céu: <b>${realMoon().n}</b> · ${Math.round(realMoon().ill*100)}% iluminada</p>
   ${rows?`<ul class="gml">${rows}</ul>`:''}
   ${notes.map(([i,t])=>`<p class="gmno"><span>${i}</span><span>${t}</span></p>`).join('')}
   ${meOff?shareBtn('Mostrar meu ciclo também'):''}</div>`;
