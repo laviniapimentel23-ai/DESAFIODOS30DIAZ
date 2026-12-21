@@ -1746,7 +1746,7 @@ const fVarOf=id=>FVAR.find(g=>g.some(v=>v[0]===id));
 let FOODS=null,FMAP={},FX={},fQ='',fC='',fNew=null;
 const fnorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function foodsReady(){if(FOODS)return true;if(!window.TACO)return false;FOODS=window.TACO.map(a=>({id:'t'+a[0],n:a[1],tn:a[2],c:a[3],g:a[4],fl:a[5],na:a[6],fi:a[7],pr:a[8],kc:a[9],po:a[10],k:a[11]}));FOODS.forEach(f=>{FMAP[f.id]=f});return true}
-function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=4';s.onload=()=>{foodsReady();if(!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
+function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=5';s.onload=()=>{foodsReady();if(!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
 function fxPut(x){if(!x||!x.n||!x.id)return;FX[x.id]=Object.assign({},x,{fl:x.fl||'',c:'meus',k:fnorm(x.n),po:[[x.pl||'1 porção',100]],fi:+x.fi||0,pr:+x.pr||0})}
 function fxListen(){try{(body.fx||[]).forEach(fxPut)}catch(e){}if(!RDB||fxListen.on)return;fxListen.on=1;try{RDB.collection('foods').onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data();if(x)fxPut(Object.assign({},x,{id:d.id}))})},()=>{})}catch(e){}}
 const fGet=id=>FMAP[id]||FX[id]||null;
@@ -1782,7 +1782,7 @@ function fRes(){const el=document.getElementById('fres');if(el)el.innerHTML=fLis
 function fItemsHTML(d){
   if(!d.it.length)return '';
   return `<div class="fits">${d.it.map((it,j)=>{const f=fGet(it.i);if(!f)return `<div class="fit"><div class="grow"><b>${esc(it.n||'Alimento')}</b></div><button class="fx" data-act="fq" data-v="${j}" data-d="-99" aria-label="Remover">✕</button></div>`;const p=f.po[it.u]||f.po[0],g=p[1]*it.q,mg=Math.round(f.na*g/100);
-    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':isDrink(f)?fLv(f)[1]:'≈ '+nf(mg)+' mg de sódio'}</small></div>${(()=>{const g=fVarOf(it.i);return g?`<div class="fvar">${g.filter(v=>fGet(v[0])).map(v=>`<button data-act="fvar" data-v="${j}" data-i="${v[0]}" class="${v[0]===it.i?'on':''}">${v[1]}</button>`).join('')}</div>`:''})()}</div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
+    return `<div class="fit"><div class="grow"><b>${esc(f.n)}</b><div class="fmeta"><button class="fpo" data-act="fpor" data-v="${j}">${esc(p[0])} ▾</button><small>${f.fl.includes('h')?'+ sal de casa':isDrink(f)?fLv(f)[1]:'≈ '+nf(mg)+' mg de sódio'+(it.q>1?' no total':'')}</small></div>${(()=>{const g=fVarOf(it.i);return g?`<div class="fvar">${g.filter(v=>fGet(v[0])).map(v=>`<button data-act="fvar" data-v="${j}" data-i="${v[0]}" class="${v[0]===it.i?'on':''}">${v[1]}</button>`).join('')}</div>`:''})()}</div><div class="fst"><button data-act="fq" data-v="${j}" data-d="-1" aria-label="Menos">−</button><em>${it.q}</em><button data-act="fq" data-v="${j}" data-d="1" aria-label="Mais">+</button></div></div>`}).join('')}</div>`;
 }
 const FNQ={
   ac:['Tem açúcar?',[['n','Sem açúcar'],['s','Com açúcar'],['d','Com adoçante']]],
@@ -2728,7 +2728,7 @@ function comThumb(fid){return new Promise(res=>{const p=PH.find(x=>x.id===fid);i
 async function comMeal(day,e){
   try{if(day!==TODAY||!mine||mine.cshare===false||!e)return;const id=pid+'_'+day+'_m_'+e.t,o0=CM.cposts[id],old=o0&&!o0.del?o0:null;
     const ph=PH.filter(x=>x.p===pid&&x.d===day&&x.s===e.t).sort((a,b)=>b.t-a.t)[0],im=ph?await comThumb(ph.id):(old&&old.im)||'',m=MEALS.find(x=>x[0]===e.t)||['','🍽️','Refeição'];
-    comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),fn:(e.it||[]).map(o=>o.n).filter(Boolean).slice(0,8),im,sl:e.t,sc:typeof eScore==='function'?eScore(e):null,na:e.na!=null?e.na:null,h:e.h||'',fs:(e.fs||[]).slice(0,4),wy:(e.wy||[]).slice(0,8)});
+    comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),fn:(e.it||[]).filter(o=>o.n).map(o=>(o.q>1?o.q+'× ':'')+o.n).slice(0,8),im,sl:e.t,sc:typeof eScore==='function'?eScore(e):null,na:e.na!=null?e.na:null,h:e.h||'',fs:(e.fs||[]).slice(0,4),wy:(e.wy||[]).slice(0,8)});
     if(rview==='com'&&tab==='rank'&&!typing())render()}catch(err){}
 }
 function ago(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'agora';if(m<60)return 'há '+m+' min';const h=Math.round(m/60);if(h<24)return 'há '+h+' h';const d=Math.round(h/24);return d===1?'ontem':'há '+d+' dias'}
