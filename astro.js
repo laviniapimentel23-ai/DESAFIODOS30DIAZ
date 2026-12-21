@@ -70,6 +70,34 @@ function dailyOf(c,now){now=now||new Date();const tr={};Object.keys(TP).forEach(
  Object.keys(sc).forEach(k=>sc[k]=Math.max(1,Math.min(5,sc[k])));
  const rx=['Mercury','Venus','Mars'].filter(b=>N360(lonOf(b,new Date(now.getTime()+864e5))-lonOf(b,now))>180);
  return{tr,hits:hits.slice(0,4),mh,ph,sc,rx}}
+
+const MDAY=[
+ ['Dia de você em primeiro lugar','se cuidar, se arrumar e tomar a dianteira','mudanças de humor do nada','Coloque uma prioridade sua no topo da lista hoje, antes da dos outros.'],
+ ['Dia de segurança e conforto','organizar as contas e o que te dá estabilidade','comer por ansiedade ou comprar por carência','Antes de beliscar ou comprar, pergunte: é fome ou é carência?'],
+ ['Dia de conversa e movimento','resolver pendências, estudar e mandar mensagens','falar demais e se dispersar','Responda hoje aquela mensagem que você está enrolando.'],
+ ['Dia de casa e colo','cozinhar em casa e ficar perto de quem você ama','se fechar e ficar remoendo','Faça uma comida caseira e gostosa: corpo e cabeça agradecem.'],
+ ['Dia de prazer e criatividade','paquera, arte, música e diversão','exagerar no doce “porque eu mereço”','Faça uma coisa hoje só porque é gostosa, sem culpa (e sem descontar na comida).'],
+ ['Dia de rotina caprichada','treinar, beber água e organizar a semana','perfeccionismo e cobrança com o corpo','Bata a meta de água e monte o prato com calma hoje.'],
+ ['Dia das relações','conversar a dois, combinar e ouvir','levar tudo para o lado pessoal','Escute primeiro, responda depois.'],
+ ['Dia intenso','conversas sinceras e largar o que não serve','ciúme, controle e desconfiança','Solte uma coisa que já não te faz bem, nem que seja um hábito pequeno.'],
+ ['Dia de ampliar horizontes','aprender algo novo, passear e planejar','prometer mais do que dá para cumprir','Mude um pouco a rotina hoje, nem que seja o caminho de sempre.'],
+ ['Dia de mostrar serviço','trabalho, faculdade e prazos','se cobrar demais e esquecer de comer direito','Escolha uma tarefa importante e termine antes de começar outra.'],
+ ['Dia das amigas','grupo, planos e puxar o desafio junto','se comparar com as outras','Mande um incentivo para alguém do grupo hoje.'],
+ ['Dia de recolhimento','descansar, dormir cedo e se cuidar','se cobrar demais e pegar pesado','Desacelere: hoje rende mais fazer menos e melhor.']];
+const PADV={Sun:['aparecer, liderar e mostrar o que você sabe','orgulho ferido e disputa de ego','Mostre seu brilho sem pedir licença.','Não precisa provar nada para ninguém hoje.'],
+ Moon:['seguir a intuição','reagir no calor da emoção','Confie no que você sente.','Espere a emoção baixar antes de decidir.'],
+ Mercury:['conversas, estudos e resolver burocracia','mal-entendidos e mensagens no impulso','Fale o que pensa com clareza.','Releia antes de mandar qualquer mensagem.'],
+ Venus:['encontros, se arrumar e se dar um mimo','gastos por impulso e carência','Cuide de você com carinho hoje.','Carinho, sim; compra ou comida por carência, não.'],
+ Mars:['treinar pesado e tirar coisas do papel','brigas, pressa e pavio curto','Use essa energia no treino.','Respire fundo antes de responder: a pressa atrapalha.'],
+ Jupiter:['pedir o que você quer e apostar em si','exageros, inclusive no prato','Peça, tente, se inscreva: a sorte ajuda.','Cuidado com o “só mais um pouquinho”.'],
+ Saturn:['organizar, planejar e cumprir combinados','cansaço e sensação de peso','Faça o básico bem feito: é o que conta hoje.','Uma coisa de cada vez, e tudo bem ir devagar.']};
+const SCT={amor:['Dia de dar espaço e não cobrar ninguém.','O clima pode ficar sensível; vá com calma.','Normal: um carinho simples já faz diferença.','Bom clima para afeto e conversas a dois.','Clima ótimo para carinho, paquera e encontros.'],
+ trab:['Rende pouco: faça só o essencial.','Pode travar; divida as tarefas em partes pequenas.','Ritmo normal, sem grandes surpresas.','Boa concentração: adiante o que puder.','Ótimo para produzir, estudar e resolver.'],
+ ener:['Bateria baixa: descanse e não force o treino.','Energia oscilando; prefira treino leve.','Energia na média; mantenha a rotina.','Boa disposição para treinar e se mexer.','Energia lá em cima: aproveite para treinar forte.']};
+function advOf(dy){const md=MDAY[dy.mh-1],bom=[md[1]],cui=[md[2]];let con=null;
+ dy.hits.forEach(h=>{const P=PADV[h.t];if(!P)return;const good=h.q>0||(h.q===0&&!['Saturn','Mars'].includes(h.t));if(good){if(!bom.includes(P[0]))bom.push(P[0]);if(!con)con=P[2]}else{if(!cui.includes(P[1]))cui.push(P[1]);if(!con)con=P[3]}});
+ if(dy.rx.includes('Mercury'))cui.push('assinar ou combinar coisas sem conferir (Mercúrio retrógrado)');
+ return{t:md[0],con:con&&dy.hits[0]&&dy.hits[0].t!=='Moon'?con+' '+md[3]:md[3],bom:bom.slice(0,3),cui:cui.slice(0,2)}}
 function hitTxt(h){const T=TP[h.t],N=NP[h.n],v=h.q===0?T[3]:h.q>0?T[1]:T[2];return `${T[0]} em ${h.nm} com ${N[0]}: ${v} ${N[1]}.`}
 
 /* ---------- interface ---------- */
@@ -83,6 +111,11 @@ const st=document.createElement('style');st.textContent=`
 .ab3 small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#b9b0ea;font-weight:800}.ab3 b{display:block;font-size:26px;line-height:1.2;color:#fff}.ab3 span{display:block;font-weight:800;font-size:14px;color:#fff}
 .awh{display:block;margin:6px auto 0;max-width:330px;width:100%}
 .ahz{display:grid;gap:10px}.ahz .ait{display:flex;gap:10px;align-items:flex-start;background:#f6f4ff;border-radius:16px;padding:10px 12px}.ahz .ait span{font-size:20px;line-height:1.2;flex:none;width:26px;text-align:center}.ahz .ait p{margin:0;font-size:14px;line-height:1.4;color:#2b2945}
+.adt{font:italic 400 30px/1.1 'Instrument Serif',serif;color:#1d1a3a;margin:6px 0 12px}
+.acon{background:linear-gradient(135deg,#efe9ff,#ffe9f3);border-radius:18px;padding:12px 14px}.acon small,.abc small{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#6b55e0}.acon p{margin:4px 0 0;font-size:16px;font-weight:700;line-height:1.35;color:#1d1a3a}
+.abc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.abc>div{background:#f6f4ff;border-radius:16px;padding:10px 12px}.abc ul{margin:6px 0 0;padding-left:16px;font-size:13px;line-height:1.35;color:#2b2945}.abc li{margin:3px 0}.abc>div:last-child small{color:#c0632b}
+.arows{display:grid;gap:6px;margin-top:8px}.arow{background:#f6f4ff;border-radius:16px;padding:9px 12px}.arow b{font-size:13.5px}.arow i{font-style:normal;letter-spacing:2px;font-size:12px;color:#6b55e0}.arow p{margin:2px 0 0;font-size:13px;color:#4b4866;line-height:1.35}
+.awhy{margin-top:10px}.awhy summary{cursor:pointer;font-weight:800;font-size:13.5px;color:#6b55e0;padding:6px 2px;list-style:none}.awhy summary::before{content:'▸ '}.awhy[open] summary::before{content:'▾ '}.awhy .ahz{margin-top:6px}
 .amet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.amet div{background:#f6f4ff;border-radius:16px;padding:9px 6px;text-align:center}.amet small{display:block;font-size:11.5px;color:#5c5a7a;font-weight:700}.amet b{display:block;letter-spacing:2px;font-size:14px;color:#6b55e0;margin-top:2px}
 .apl{display:grid;gap:2px}.apl .apr{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #eeecf6}.apl .apr:last-child{border:0}.apr .agl{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;flex:none;color:#1d1a3a}.apr .grow b{font-size:14.5px}.apr .grow small{display:block;color:#6d6a86;font-size:12px;line-height:1.3}.apr em{font-style:normal;font-size:12px;color:#6d6a86;text-align:right;flex:none}
 .aprs{display:grid;gap:8px;margin-top:10px}.aprs a{display:flex;align-items:center;gap:10px;text-decoration:none;background:#f6f4ff;border-radius:16px;padding:12px 14px;color:#1d1a3a;font-weight:800}.aprs a span{font-size:22px}.aprs a i{margin-left:auto;font-style:normal;color:#6b55e0}
@@ -123,13 +156,13 @@ window.astroHTML=function(){
  const sS=SG[c.p.Sun.s],sM=SG[c.p.Moon.s],sA=c.an?SG[sgn(c.an.asc)]:null,d=parse(TODAY).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),ph=PH(dy.ph);
  const head=`<div class="ash">${stars()}<h1>Seu céu ✨</h1><p>${E(a.c||'')} · ${parse(a.d).toLocaleDateString('pt-BR')}${a.nt?' · hora desconhecida':' · '+E(a.t)}</p>
  <div class="ab3"><div><small>Sol</small><b>${sS[2]}&#xFE0E;</b><span>${sS[1]}</span></div><div><small>Lua</small><b>${sM[2]}&#xFE0E;</b><span>${sM[1]}</span></div><div><small>Ascendente</small><b>${sA?sA[2]+'&#xFE0E;':'?'}</b><span>${sA?sA[1]:'sem hora'}</span></div></div></div>`;
- const hz=`<div class="card wcard"><h2>Horóscopo de hoje</h2><p class="mini" style="margin:0 0 10px">${E(d[0].toUpperCase()+d.slice(1))} · ${ph[0]} ${ph[1]}</p>
- <div class="ahz"><div class="ait"><span>☽&#xFE0E;</span><p>${c.an?MOONH[dy.mh-1]:MOONH[dy.mh-1].replace('pela sua casa '+dy.mh,'pelo seu setor '+dy.mh+' (contado a partir do seu signo solar)')} Hoje a Lua está em ${SG[sgn(dy.tr.Moon)][1]}.</p></div>
- ${dy.hits.filter(h=>h.t!=='Moon'||dy.hits.length<3).slice(0,3).map(h=>`<div class="ait"><span>${PL.find(x=>x[0]===h.t)[2]}&#xFE0E;</span><p>${E(hitTxt(h))}</p></div>`).join('')}
- ${dy.rx.includes('Mercury')?'<div class="ait"><span>☿&#xFE0E;</span><p>Mercúrio está retrógrado: revise mensagens antes de enviar, confirme horários e evite assinar coisas no impulso.</p></div>':''}
- ${!dy.hits.length?'<div class="ait"><span>✨</span><p>O céu está tranquilo em relação ao seu mapa hoje. Dia bom para manter o ritmo do desafio sem grandes surpresas.</p></div>':''}</div>
- <div class="amet"><div><small>💗 Amor</small><b>${dots(dy.sc.amor)}</b></div><div><small>💼 Trabalho</small><b>${dots(dy.sc.trab)}</b></div><div><small>⚡ Energia</small><b>${dots(dy.sc.ener)}</b></div></div>
- <p class="anote">Feito a partir das posições reais dos planetas hoje comparadas com o seu mapa (trânsitos).</p></div>`;
+ const ad=advOf(dy),why=`<div class="ahz"><div class="ait"><span>☽&#xFE0E;</span><p>${c.an?MOONH[dy.mh-1]:MOONH[dy.mh-1].replace('pela sua casa '+dy.mh,'pelo seu setor '+dy.mh+' (contado a partir do seu signo solar)')} Hoje a Lua está em ${SG[sgn(dy.tr.Moon)][1]}.</p></div>${dy.hits.slice(0,4).map(h=>`<div class="ait"><span>${PL.find(x=>x[0]===h.t)[2]}&#xFE0E;</span><p>${E(hitTxt(h))}</p></div>`).join('')}${dy.rx.includes('Mercury')?'<div class="ait"><span>☿&#xFE0E;</span><p>Mercúrio está retrógrado: revise mensagens antes de enviar, confirme horários e evite assinar coisas no impulso.</p></div>':''}</div>`;
+ const hz=`<div class="card wcard"><h2>Horóscopo de hoje</h2><p class="mini" style="margin:0 0 6px">${E(d[0].toUpperCase()+d.slice(1))} · ${ph[0]} ${ph[1]}</p>
+ <div class="adt">${E(ad.t)}</div>
+ <div class="acon"><small>💡 Conselho do dia</small><p>${E(ad.con)}</p></div>
+ <div class="abc"><div><small>✅ Bom para</small><ul>${ad.bom.map(x=>`<li>${E(x[0].toUpperCase()+x.slice(1))}</li>`).join('')}</ul></div><div><small>⚠️ Cuidado com</small><ul>${ad.cui.map(x=>`<li>${E(x[0].toUpperCase()+x.slice(1))}</li>`).join('')}</ul></div></div>
+ <div class="arows">${[['amor','💗','Amor'],['trab','💼','Trabalho e estudos'],['ener','⚡','Energia e treino']].map(([k,e,n])=>`<div class="arow"><div class="row sp"><b>${e} ${n}</b><i>${dots(dy.sc[k])}</i></div><p>${SCT[k][dy.sc[k]-1]}</p></div>`).join('')}</div>
+ <details class="awhy"><summary>Por quê? Veja o que está no céu hoje</summary>${why}<p class="anote">Feito a partir das posições reais dos planetas hoje comparadas com o seu mapa (trânsitos).</p></details></div>`;
  const pr=`<div class="card wcard"><h2>Horóscopo da Personare</h2><p class="mini" style="margin:0">A Personare é um dos maiores sites de astrologia do Brasil, com astrólogos próprios, e o horóscopo dela sai em jornais como Band e O Povo. Leia o do seu Sol e o do seu ascendente:</p>
  <div class="aprs"><a href="https://www.personare.com.br/horoscopo-do-dia/${sS[0]}" target="_blank" rel="noopener"><span>${sS[2]}&#xFE0E;</span>Sol em ${sS[1]}<i>abrir ↗</i></a>${sA&&sA[0]!==sS[0]?`<a href="https://www.personare.com.br/horoscopo-do-dia/${sA[0]}" target="_blank" rel="noopener"><span>${sA[2]}&#xFE0E;</span>Ascendente em ${sA[1]}<i>abrir ↗</i></a>`:''}</div></div>`;
  const big=`<div class="card wcard"><h2>Seu trio principal</h2><div class="ahz">
