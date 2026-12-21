@@ -205,7 +205,7 @@ window.astroHTML=function(){
  ${c.an?`<div class="apr"><span class="agl" style="background:#e7e2ff">↑</span><div class="grow"><b>Ascendente em ${sA[1]}</b><small>a primeira impressão que você passa</small></div><em>${dms(c.an.asc)}</em></div><div class="apr"><span class="agl" style="background:#e7e2ff">MC</span><div class="grow"><b>Meio do céu em ${SG[sgn(c.an.mc)][1]}</b><small>vocação e como você quer ser reconhecida</small></div><em>${dms(c.an.mc)}</em></div>`:''}</div>
  <p class="anote">${a.nt?'Sem hora: casas contadas a partir do signo solar, e a Lua (*) pode estar alguns graus diferente. ':'Casas pelo sistema de signos inteiros. '}Posições calculadas no app com a Astronomy Engine.</p>
  <button class="soft" data-act="asedit" style="margin-top:10px;width:100%">Editar dados de nascimento</button></div>`;
- return head+hz+sgc+pr+big+map+fon};
+ return head+hz+sgc+big+map+fon};
 window.astroAct=function(act,v,a){
  if(!/^as/.test(act))return false;
  const rd=()=>{const d=document.getElementById('asd'),t=document.getElementById('ast'),q=document.getElementById('asq');if(d)S.d=d.value;if(t)S.t=t.value;if(q)S.q=q.value};
