@@ -1746,7 +1746,7 @@ const fVarOf=id=>FVAR.find(g=>g.some(v=>v[0]===id));
 let FOODS=null,FMAP={},FX={},fQ='',fC='',fNew=null;
 const fnorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function foodsReady(){if(FOODS)return true;if(!window.TACO)return false;FOODS=window.TACO.map(a=>({id:'t'+a[0],n:a[1],tn:a[2],c:a[3],g:a[4],fl:a[5],na:a[6],fi:a[7],pr:a[8],kc:a[9],po:a[10],k:a[11]}));FOODS.forEach(f=>{FMAP[f.id]=f});return true}
-function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=5';s.onload=()=>{foodsReady();if(!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
+function foodLoad(){fxListen();if(foodsReady()||foodLoad.p)return;foodLoad.p=1;const s=document.createElement('script');s.src='alimentos.js?v=6';s.onload=()=>{foodsReady();if(!typing())render();else fRes()};s.onerror=()=>{foodLoad.p=0};document.head.appendChild(s)}
 function fxPut(x){if(!x||!x.n||!x.id)return;FX[x.id]=Object.assign({},x,{fl:x.fl||'',c:'meus',k:fnorm(x.n),po:[[x.pl||'1 porção',100]],fi:+x.fi||0,pr:+x.pr||0})}
 function fxListen(){try{(body.fx||[]).forEach(fxPut)}catch(e){}if(!RDB||fxListen.on)return;fxListen.on=1;try{RDB.collection('foods').onSnapshot(sn=>{sn.docs.forEach(d=>{const x=d.data();if(x)fxPut(Object.assign({},x,{id:d.id}))})},()=>{})}catch(e){}}
 const fGet=id=>FMAP[id]||FX[id]||null;
@@ -1769,12 +1769,12 @@ function mealCalc(d){
 const eScore=x=>x&&x.sc!=null?x.sc:mScore(x&&x.tg);
 const melNa=k=>((body.mel||{})[k]||[]).reduce((a,x)=>a+(x.na||0),0);
 function fRecent(){const c={};Object.keys(body.mel||{}).sort().slice(-30).forEach(k=>((body.mel||{})[k]||[]).forEach(x=>new Set((x.it||[]).map(o=>o.i)).forEach(i=>{c[i]=(c[i]||0)+1})));return Object.keys(c).filter(i=>c[i]>=2&&fGet(i)).sort((a,b)=>c[b]-c[a]).slice(0,6)}
-function fSearch(q){q=fnorm(q).trim();if(!q)return[];const ws=q.split(/\s+/),r=[];for(const f of Object.values(FX).concat(FOODS||[])){if(ws.every(w=>f.k.includes(w)))r.push(f);if(r.length>=60)break}return r}
+function fSearch(q){q=fnorm(q).trim();if(!q)return[];const ws=q.split(/\s+/),r=[];for(const f of Object.values(FX).concat(FOODS||[])){if(ws.every(w=>f.k.includes(w)))r.push(f);if(r.length>=100)break}return r}
 function fRow(f){const l=fLv(f);return `<button class="fres" data-act="fadd" data-v="${f.id}"><span class="grow"><b>${esc(f.n)}</b><small>${esc(f.po[0][0])}${f.c==='meus'?' · do grupo':''}</small></span><i class="fna ${l[0]}">${l[1]}</i><em aria-hidden="true">＋</em></button>`}
 function fListHTML(){
   if(!foodsReady())return '<p class="mini">Carregando a lista de alimentos…</p>';
   if(fQ.trim()){const r=fSearch(fQ);return (r.length?`<div class="frl">${r.map(fRow).join('')}</div>`:`<p class="mini" style="margin:6px 0">Nada com “${esc(fQ)}”.</p>`)+`<button class="fnew" data-act="fnew">＋ Adicionar “${esc(fQ.trim())}” à lista do grupo</button>`}
-  if(fC){const c=FCAT.find(x=>x[0]===fC)||FCAT[0],l=fC==='meus'?Object.values(FX):FOODS.filter(f=>f.c===fC);return `<div class="row sp" style="margin:4px 0"><b class="fct">${c[1]} ${c[2]}</b><button class="fbk" data-act="fcat" data-v="">✕ Fechar</button></div><div class="frl">${l.length?l.slice(0,80).map(fRow).join(''):'<p class="mini">Ainda não tem nada aqui.</p>'}</div>`}
+  if(fC){const c=FCAT.find(x=>x[0]===fC)||FCAT[0],l=fC==='meus'?Object.values(FX):FOODS.filter(f=>f.c===fC);return `<div class="row sp" style="margin:4px 0"><b class="fct">${c[1]} ${c[2]}</b><button class="fbk" data-act="fcat" data-v="">✕ Fechar</button></div><div class="frl">${l.length?l.slice(0,150).map(fRow).join(''):'<p class="mini">Ainda não tem nada aqui.</p>'}</div>`}
   const rc=fRecent();
   return `${rc.length?`<div class="fsub">Seus de sempre</div><div class="chips fchip">${rc.map(i=>{const f=fGet(i);return `<button data-act="fadd" data-v="${i}">${esc(f.n)}</button>`}).join('')}</div><div class="fsub">Ou procure por grupo</div>`:'<div class="fsub">Procure por grupo</div>'}<div class="fcg">${FCAT.filter(c=>c[0]!=='meus'||Object.keys(FX).length).map(c=>`<button data-act="fcat" data-v="${c[0]}"><span>${c[1]}</span>${c[2]}</button>`).join('')}</div><button class="fnew" data-act="fnew">＋ Não achei: adicionar alimento</button>`;
 }
