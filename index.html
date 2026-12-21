@@ -2720,7 +2720,9 @@ function comAuto(){
   const LV=['','muito baixo','baixo','médio','alto','muito alto'],U=(k,o)=>comUp(pid+'_'+TODAY+'_'+k,o);
   if(r.stress||r.bloat)U('chk',{tp:'des',ty:'reg',ic:'🧘',ti:'o check-in',tx:(r.stress?'Estresse '+LV[r.stress]:'')+(r.stress&&r.bloat?' · ':'')+(r.bloat?'Inchaço '+LV[r.bloat]:'')});
   if(r.sleep!=null&&r.sleep!=='')U('sl',{tp:'vit',ty:'reg',ic:'😴',ti:'o sono',tx:'Dormiu '+String(r.sleep).replace('.',',')+' h'});
-  if(typeof r.sweets==='number')U('sw',{tp:'vit',ty:'reg',ic:'🍬',ti:'os doces',tx:r.sweets===0?'Zero doces hoje 🎉':r.sweets+(r.sweets===1?' doce':' doces')+' hoje'});
+  if(typeof r.sweets==='number'){const ms=mealSw(TODAY),sid=pid+'_'+TODAY+'_sw',so=CM.cposts[sid];
+    if(r.sweets===0||r.sweets>ms)(so&&so.del?(k,o)=>comPut('cposts',sid,Object.assign({id:sid,u:pid,ts:Date.now(),d:TODAY},o)):U)('sw',{tp:'vit',ty:'reg',ic:'🍬',ti:'os doces',tx:r.sweets===0?'Zero doces hoje 🎉':r.sweets+(r.sweets===1?' doce':' doces')+' hoje'+(ms?' (contando '+ms+' das refeições)':'')});
+    else if(so&&!so.del&&so.u===pid)comPut('cposts',sid,Object.assign({},so,{del:1}))}
   const hm=[3,7,14,21,30].filter(m=>stat(mine).streak>=m).pop();
   if(hm)comPost(pid+'_streak_'+hm,{tp:'vit',ty:'streak',ic:'🔥',ti:hm+' dias seguidos',tx:'Sequência de '+hm+' dias com a meta cumprida!'});
 }
@@ -2728,7 +2730,7 @@ function comThumb(fid){return new Promise(res=>{const p=PH.find(x=>x.id===fid);i
 async function comMeal(day,e){
   try{if(day!==TODAY||!mine||mine.cshare===false||!e)return;const id=pid+'_'+day+'_m_'+e.t,o0=CM.cposts[id],old=o0&&!o0.del?o0:null;
     const ph=PH.filter(x=>x.p===pid&&x.d===day&&x.s===e.t).sort((a,b)=>b.t-a.t)[0],im=ph?await comThumb(ph.id):(old&&old.im)||'',m=MEALS.find(x=>x[0]===e.t)||['','🍽️','Refeição'];
-    comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),fn:(e.it||[]).filter(o=>o.n).map(o=>(o.q>1?o.q+'× ':'')+o.n).slice(0,8),im,sl:e.t,sc:typeof eScore==='function'?eScore(e):null,na:e.na!=null?e.na:null,h:e.h||'',fs:(e.fs||[]).slice(0,4),wy:(e.wy||[]).slice(0,8)});
+    comPut('cposts',id,{id,u:pid,ts:old?old.ts:Date.now(),d:day,tp:'ref',ty:'meal',ic:m[1],ti:m[2],tx:e.x||'',tg:(e.tg||[]).slice(),fn:(e.it||[]).filter(o=>o.n).map(o=>(o.q>1?o.q+'× ':'')+o.n).slice(0,8),im,sl:e.t,sc:typeof eScore==='function'?eScore(e):null,na:e.na!=null?e.na:null,sw:e.sw||0,h:e.h||'',fs:(e.fs||[]).slice(0,4),wy:(e.wy||[]).slice(0,8)});
     if(rview==='com'&&tab==='rank'&&!typing())render()}catch(err){}
 }
 function ago(ts){const m=Math.round((Date.now()-ts)/60000);if(m<1)return 'agora';if(m<60)return 'há '+m+' min';const h=Math.round(m/60);if(h<24)return 'há '+h+' h';const d=Math.round(h/24);return d===1?'ontem':'há '+d+' dias'}
@@ -2739,7 +2741,7 @@ function mealCardHTML(p){
   const foods=p.fn&&p.fn.length?p.fn:(p.tg||[]).map(t=>{const z=MTAG.find(x=>x[0]===t);return z?z[2]:''}).filter(Boolean);
   const img=p.im&&/^data:image\/jpeg;base64,/.test(p.im)?p.im:'';
   const fe=(p.fs||[]).map(f=>MFEEL_ALL.find(x=>x[0]===f)).filter(Boolean);
-  const chips=[p.na!=null?`🧂 ${nf(p.na)} mg de sódio`:'',...fe.map(z=>z[1]+' '+z[2])].filter(Boolean);
+  const chips=[p.na!=null?`🧂 ${nf(p.na)} mg de sódio`:'',p.sw?`🍬 ${p.sw} ${p.sw===1?'doce':'doces'}`:'',...fe.map(z=>z[1]+' '+z[2])].filter(Boolean);
   const sc=p.sc,hasW=!!(p.wy&&p.wy.length),open=!!cmWhy[p.id]&&hasW;
   const pill=sc!=null?(hasW?`<button class="cms ${sc<0?'neg':''}" data-act="cmwhy" data-v="${esc(p.id)}" aria-expanded="${open}" aria-label="Ver por que deu ${sgn(sc)} pontos"><b>${sgn(sc)}</b> <i aria-hidden="true">ⓘ</i></button>`:`<span class="cms ${sc<0?'neg':''}"><b>${sgn(sc)}</b> pts</span>`):'';
   const head=(ov)=>`<div class="cmh${ov?' ov':''}"><span class="cme">${esc(m[1])}</span><div class="cmt"><small>${esc((MTH[k]||'').replace('-','\u2011'))}${p.h?'&nbsp;&nbsp;'+esc(p.h):''}</small><b>${esc(m[2])}</b></div>${pill}</div>`;
@@ -3065,12 +3067,12 @@ document.addEventListener('click',e=>{
   if(act==='teadone'){const o=bd('tea'),l=o[cur]||[],i=l.indexOf(v);if(i>=0)l.splice(i,1);else l.push(v);o[cur]=l;queueBody();render();return}
   if(act==='salt2'){salT=v;render();return}
   if(foodAct(act,v,a))return;
-  if(act==='melopen'){const d=+a.dataset.d,l=(body.mel||{})[cur]||[],x=d>=0?l[d]:null;melE={t:v,i:d};melD={tg:(x&&x.tg||[]).slice(),q:x?x.q:'n',f:x?x.f||'':'',h:x?x.h||nowT():nowT(),x:x?x.x||'':'',it:(x&&x.it||[]).map(o=>Object.assign({},o)),sl:x&&x.sl||'n',fr:!!(x&&x.fr),fs:x?feelsOf(x).map(z=>z[0]):[],qm:x?(x.qm!=null?!!x.qm:true):false};fQ='';fC='';fNew=null;foodLoad();render();return}
+  if(act==='melopen'){let d=+a.dataset.d;const l=(body.mel||{})[cur]||[];if(d<0){const j=l.findIndex(z=>z.t===v);if(j>=0)d=j}const x=d>=0?l[d]:null;melE={t:v,i:d};melD={tg:(x&&x.tg||[]).slice(),q:x?x.q:'n',f:x?x.f||'':'',h:x?x.h||nowT():nowT(),x:x?x.x||'':'',it:(x&&x.it||[]).map(o=>Object.assign({},o)),sl:x&&x.sl||'n',fr:!!(x&&x.fr),fs:x?feelsOf(x).map(z=>z[0]):[],qm:x?(x.qm!=null?!!x.qm:true):false};fQ='';fC='';fNew=null;foodLoad();render();return}
   if(act==='meltag'&&melD){const i=melD.tg.indexOf(v);if(i>=0)melD.tg.splice(i,1);else melD.tg.push(v);render();return}
   if(act==='melq'&&melD){melD.q=v;melD.qm=true;render();return}
   if(act==='melf'&&melD){const i=melD.fs.indexOf(v);if(i>=0)melD.fs.splice(i,1);else melD.fs.push(v);render();return}
   if(act==='melcancel'){melE=null;melD=null;fNew=null;fQ='';fC='';render();return}
-  if(act==='melsave'&&melE&&melD){const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.fs[0]||'',fs:melD.fs.slice(),h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg,wy:c.why.slice(),sw:c.sw,q:melD.qm?melD.q:c.q,qm:!!melD.qm})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();syncSweets(cur);comMeal(cur,e);render();return}
+  if(act==='melsave'&&melE&&melD){{const o0=bd('mel'),l0=o0[cur]||[],tgt=melE.i>=0?l0[melE.i]:null,js=l0.filter((z,k)=>z.t===melE.t&&k!==melE.i);if(js.length){const U=(a,b)=>Array.from(new Set((a||[]).concat(b||[])));js.forEach(x=>{melD.it=(x.it||[]).map(z=>Object.assign({},z)).concat(melD.it);melD.tg=U(x.tg,melD.tg);melD.fs=U(feelsOf(x).map(z=>z[0]),melD.fs);if(x.x&&!String(melD.x).includes(x.x))melD.x=[x.x,melD.x].filter(Boolean).join(' · ').slice(0,80);if(x.h&&(!melD.h||x.h<melD.h))melD.h=x.h});o0[cur]=l0.filter(z=>!js.includes(z));melE.i=tgt?o0[cur].indexOf(tgt):-1}}const o=bd('mel'),l=o[cur]||[],e={t:melE.t,q:melD.q,x:melD.x.slice(0,80),tg:melD.tg.slice(),f:melD.fs[0]||'',fs:melD.fs.slice(),h:melD.h};if(melD.it.length){const c=mealCalc(melD);Object.assign(e,{it:melD.it.map(o=>({i:o.i,q:o.q,u:o.u,n:o.n})),sl:melD.sl||'n',fr:!!melD.fr,na:c.na,sc:c.sc,tg:c.tg,wy:c.why.slice(),sw:c.sw,q:melD.qm?melD.q:c.q,qm:!!melD.qm})}fNew=null;fQ='';fC='';if(melE.i>=0)l[melE.i]=e;else l.push(e);o[cur]=l;melE=null;melD=null;queueBody();syncSweets(cur);comMeal(cur,e);render();return}
   if(act==='phtag'){phTag=v;render();return}
   if(act==='phadd'){phCtx={s:a.dataset.s||'',g:a.dataset.g||'dia'};phErr='';const x=document.getElementById('phy');if(x){x.value='';x.click()}return}
   if(act==='phdel'){phDel(v);render();return}
